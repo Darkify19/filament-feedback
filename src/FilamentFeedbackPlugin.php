@@ -16,6 +16,7 @@ use Filament\Resources\Pages\Page as ResourcePage;
 use Filament\Support\Concerns\EvaluatesClosures;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
@@ -80,6 +81,9 @@ class FilamentFeedbackPlugin implements Plugin
     protected bool|Closure $hasRatingPrompts = false;
 
     protected int $ratingPromptVisits = 3;
+
+    /** @var array<string, \DateTimeInterface|string>|Closure */
+    protected array|Closure $releases = [];
 
     public static function make(): static
     {
@@ -518,6 +522,33 @@ class FilamentFeedbackPlugin implements Plugin
     public function getRatingPromptVisits(): int
     {
         return $this->ratingPromptVisits;
+    }
+
+    /**
+     * The app's releases, label => date (newest first), offered on the inbox board as "Since
+     * {label}" so the team can see how one release landed. Set it on the inbox's panel.
+     *
+     * @param  array<string, \DateTimeInterface|string>|Closure  $releases
+     */
+    public function releases(array|Closure $releases): static
+    {
+        $this->releases = $releases;
+
+        return $this;
+    }
+
+    /**
+     * @return array<string, string> Y-m-d => label
+     */
+    public function getReleases(): array
+    {
+        $releases = [];
+
+        foreach ($this->evaluate($this->releases) as $label => $date) {
+            $releases[Carbon::parse($date)->toDateString()] ??= (string) $label;
+        }
+
+        return $releases;
     }
 
     /**

@@ -62,7 +62,8 @@ Pass the same `modules()` to every panel that registers the plugin; the inbox ne
 | `developerPosts(bool $enabled = true, bool\|Closure\|null $canRead = null, ?string $chatWebhook = null)` | on, all triagers read | The "For the developers" kind. `canRead` limits who sees those posts in the inbox; `chatWebhook` pings a separate space. |
 | `allowUnsend(team: bool\|Closure, authors: bool\|Closure)` | team `true`, authors `false` | Who may unsend their own replies. Set on the panel each side works from. |
 | `screenshots(bool $enabled = true, ?string $disk = null)` | on, `config('filesystems.default')` | Screenshots field in the sheet (max 3, 5 MB, png/jpeg/webp/gif). Stored privately under `feedback-screenshots/` on that disk, recorded as `[{disk, path}]` in `feedback_posts.screenshots`, served by the panel route `filament.{panel}.feedback.screenshot` to the author and triagers only. Set it on the button's panel. |
-| `ratingPrompts(bool\|Closure $enabled = true, int $afterVisits = 3)` | off | Rating card above the button ("How is Leave working for you?" + the five faces) on a page whose module `moduleFromRoute()` resolves, while the user has no post with a mood tagging it; from the `$afterVisits`-th visit, max once a day; "Not now" = 30 days, "Don't ask again" = never (both in `localStorage`, per user). A face opens the sheet with module + mood picked. Set it on the button's panel. |
+| `ratingPrompts(bool\|Closure $enabled = true, int $afterVisits = 3)` | off | Rating card above the button ("How is Leave working for you?" + the five faces) on a page whose module `moduleFromRoute()` resolves, while the user has no post with a mood tagging it; from the `$afterVisits`-th visit, max once a day; "Not now" = 30 days for that module, "Don't ask again" = every module for good (both saved in `feedback_rating_dismissals`; visit counts and the daily pause stay in `localStorage`). A face opens the sheet with module + mood picked and focus in the message box. Set it on the button's panel. |
+| `releases(array\|Closure $releases)` | none | `label => date` (string or `DateTimeInterface`), newest first. The inbox board's period picker offers each as "Since {label}" next to All time / Last 30 days / Last 90 days. Set it on the inbox's panel. |
 | `suggestions(bool\|Closure $enabled = true)` | off | Suggested replies in the inbox, triagers only: a tool drafts, a triager sends (all safe ones at once, or edit-and-Save, or discard). Set it on the inbox's panel. |
 | `notifyAuthorUsing(Closure)` | Filament database notification | Replaces the "team replied" notification. Gets `$post`, `$reply`, `$author`, `$url`. |
 | `launcherAttributes(array)` | `[]` | Extra HTML attributes on the button wrapper. |
@@ -85,7 +86,7 @@ Pass the same `modules()` to every panel that registers the plugin; the inbox ne
 
 ### Data
 
-Tables `feedback_posts`, `feedback_replies`, `feedback_reactions`, `feedback_suggestions`, created by the package's own migrations (loaded automatically, nothing to publish). Authors are polymorphic (`author_type`/`author_id`), so any authenticatable model works, UUID keys included.
+Tables `feedback_posts`, `feedback_replies`, `feedback_reactions`, `feedback_suggestions`, `feedback_rating_dismissals` (rating card answers: `module` null = every module, `until` null = for good), created by the package's own migrations (loaded automatically, nothing to publish). Authors are polymorphic (`author_type`/`author_id`), so any authenticatable model works, UUID keys included.
 
 @verbatim
 <code-snippet name="Querying feedback" lang="php">

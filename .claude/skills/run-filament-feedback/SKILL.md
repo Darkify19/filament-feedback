@@ -104,7 +104,7 @@ Filament 4 is the same with `^4.13.2`, Livewire `^3.6`, Testbench `^10.0`.
 ## Test
 
 ```bash
-vendor/bin/pest --compact      # 29 tests; no server needed
+vendor/bin/pest --compact      # 31 tests; no server needed
 vendor/bin/pint --test         # CI runs this too
 ```
 

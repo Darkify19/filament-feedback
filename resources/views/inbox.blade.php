@@ -1,5 +1,5 @@
 <x-filament-panels::page>
-    @include('filament-feedback::board', ['board' => $this->getBoard()])
+    @include('filament-feedback::board', ['board' => $this->getBoard(), 'periods' => $this->getBoardPeriods()])
 
     {{ $this->table }}
 

@@ -34,6 +34,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use LogicException;
 use Throwable;
@@ -479,8 +480,36 @@ class FeedbackInbox extends Page implements HasTable
         return [FeedbackStats::class];
     }
 
+    /** The board's period: '' (all time), '30d', '90d' or a release's date (Y-m-d) from `releases()`. */
+    public string $boardSince = '';
+
     /**
-     * Mood counts per module, busiest module first, over posts of the Feedback kind.
+     * @return array<string, string> value => label, for the board's period picker
+     */
+    public function getBoardPeriods(): array
+    {
+        return [
+            '' => 'All time',
+            '30d' => 'Last 30 days',
+            '90d' => 'Last 90 days',
+            ...array_map(fn (string $label): string => "Since {$label}", FilamentFeedbackPlugin::get()->getReleases()),
+        ];
+    }
+
+    protected function boardStart(): ?Carbon
+    {
+        return match (true) {
+            $this->boardSince === '30d' => now()->subDays(30),
+            $this->boardSince === '90d' => now()->subDays(90),
+            // Only dates the app offers, whatever the request claims.
+            array_key_exists($this->boardSince, FilamentFeedbackPlugin::get()->getReleases()) => Carbon::parse($this->boardSince)->startOfDay(),
+            default => null,
+        };
+    }
+
+    /**
+     * Mood counts per module, busiest module first, over posts of the Feedback kind in the
+     * board's period.
      *
      * @return list<array{slug: string, label: string, counts: array<int, int>, total: int, average: float}>
      */
@@ -494,6 +523,7 @@ class FeedbackInbox extends Page implements HasTable
         FeedbackPost::query()
             ->where('kind', FeedbackKind::Feedback)
             ->whereNotNull('mood')
+            ->when($this->boardStart(), fn (Builder $query, Carbon $start) => $query->where('created_at', '>=', $start))
             ->select(['id', 'modules', 'mood'])
             ->lazyById()
             ->each(function (FeedbackPost $post) use (&$rows, $modules): void {

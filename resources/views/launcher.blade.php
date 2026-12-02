@@ -31,7 +31,9 @@
     >
         {{--
             The rating card (ratingPrompts()): the server offers it only for a module this person
-            hasn't rated; the browser counts visits and remembers "Not now" and "Don't ask again".
+            hasn't rated or put away; the browser counts visits and keeps it to once a day. A face
+            opens the sheet and then focuses the message box, once the modal's focus trap has run
+            (it looks for [autofocus] only once, before the sheet's form exists).
         --}}
         @if ($rating)
             <section
@@ -53,15 +55,18 @@
                     slug: @js($rating['slug']),
                     read() { try { return JSON.parse(localStorage.getItem(this.key)) ?? {} } catch { return {} } },
                     write(state) { try { localStorage.setItem(this.key, JSON.stringify(state)) } catch {} },
-                    later() { const state = this.read(); (state.until ??= {})[this.slug] = Date.now() + 30 * 864e5; this.write(state); this.open = false },
-                    never() { this.write({ ...this.read(), never: true }); this.open = false },
-                    rate(mood) { this.later(); this.$wire.mountAction('feedback', { mood }) },
+                    later() { this.open = false; this.$wire.dismissRating() },
+                    never() { this.open = false; this.$wire.dismissRating(true) },
+                    rate(mood) {
+                        this.later()
+                        this.$wire.mountAction('feedback', { mood }).then(() => setTimeout(() => document.querySelector('.ffb-sheet textarea')?.focus(), 150))
+                    },
                 }"
                 x-init="
                     const state = read()
                     const visits = (state.visits ??= {})[slug] = (state.visits[slug] ?? 0) + 1
                     write(state)
-                    if (! state.never && visits >= {{ $rating['after'] }} && Date.now() > (state.until?.[slug] ?? 0) && Date.now() - (state.shown ?? 0) > 864e5) {
+                    if (visits >= {{ $rating['after'] }} && Date.now() - (state.shown ?? 0) > 864e5) {
                         setTimeout(() => { if ($el.isConnected) { write({ ...read(), shown: Date.now() }); open = true } }, 2500)
                     }
                 "

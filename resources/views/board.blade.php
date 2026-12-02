@@ -11,8 +11,19 @@
     description="Mood per module, from posts sent as feedback. A post that names two modules counts in both."
     collapsible
 >
+    <div class="ffb-board-bar">
+        <label for="ffb-board-since">Showing</label>
+        <x-filament::input.wrapper class="ffb-board-since">
+            <x-filament::input.select id="ffb-board-since" wire:model.live="boardSince">
+                @foreach ($periods as $value => $label)
+                    <option value="{{ $value }}">{{ $label }}</option>
+                @endforeach
+            </x-filament::input.select>
+        </x-filament::input.wrapper>
+    </div>
+
     @if ($board === [])
-        <p class="ffb-muted">The board fills in as people send feedback with a mood.</p>
+        <p class="ffb-muted">{{ $this->boardSince === '' ? 'The board fills in as people send feedback with a mood.' : 'No feedback with a mood in this period yet.' }}</p>
     @else
         <div class="ffb-board-scroll">
             <table class="ffb-board" style="--ffb-success: {{ Compat::color('success', 600) }}; --ffb-danger: {{ Compat::color('danger', 600) }}">

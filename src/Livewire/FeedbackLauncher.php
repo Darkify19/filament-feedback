@@ -7,6 +7,7 @@ use CarlJanzell\FilamentFeedback\Enums\FeedbackMood;
 use CarlJanzell\FilamentFeedback\Events\FeedbackPosted;
 use CarlJanzell\FilamentFeedback\FilamentFeedbackPlugin;
 use CarlJanzell\FilamentFeedback\Models\FeedbackPost;
+use CarlJanzell\FilamentFeedback\Models\FeedbackRatingDismissal;
 use CarlJanzell\FilamentFeedback\Support\Compat;
 use CarlJanzell\FilamentFeedback\Support\GoogleChatPing;
 use Filament\Actions\Action;
@@ -61,7 +62,24 @@ class FeedbackLauncher extends Component implements HasActions, HasForms
         $this->pageUrl = request()->fullUrl();
         $this->route = request()->route()?->getName();
         $this->module = $this->plugin()->resolveModule($this->route, $this->pageUrl);
-        $this->asksRating = $this->module !== null && $this->plugin()->asksForRatings() && ! $this->hasRated($this->module);
+        $this->asksRating = $this->module !== null
+            && $this->plugin()->asksForRatings()
+            && ! $this->hasRated($this->module)
+            && ! FeedbackRatingDismissal::covers($this->user(), $this->module);
+    }
+
+    /**
+     * The rating card's "Not now" (this module, 30 days; a tapped face does the same, in case
+     * the sheet is closed unsent) and "Don't ask again" (every module, for good).
+     */
+    public function dismissRating(bool $forGood = false): void
+    {
+        if (! $this->asksRating) {
+            return;
+        }
+
+        FeedbackRatingDismissal::record($this->user(), $forGood ? null : $this->module);
+        $this->asksRating = false;
     }
 
     /**
@@ -283,7 +301,7 @@ class FeedbackLauncher extends Component implements HasActions, HasForms
             'label' => $plugin->getModules()[$this->module],
             'icon' => $plugin->getModuleIcons()[$this->module] ?? null,
             'after' => $plugin->getRatingPromptVisits(),
-            // Answers are kept per browser and per user, so a new device asks once more.
+            // Visits and the once-a-day pause are counted per browser; the answers live in the database.
             'key' => 'ffb-rate:'.$user->getMorphClass().':'.$user->getKey(),
         ];
     }

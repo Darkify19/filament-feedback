@@ -402,3 +402,44 @@ it('asks for a rating of the page\'s module until the person has rated it, and o
 
     Livewire::test(FeedbackLauncher::class, ['panel' => 'testing'])->assertDontSee('How is Leave working for you?');
 });
+
+it('puts the rating card away per person: one module for 30 days, or every module for good', function (): void {
+    signIn(person());
+    $module = 'leave';
+    $plugin = FilamentFeedbackPlugin::get()->ratingPrompts()->moduleFromRoute(function () use (&$module): string {
+        return $module;
+    });
+    $card = fn (): bool => Livewire::test(FeedbackLauncher::class, ['panel' => 'testing'])->get('asksRating');
+
+    Livewire::test(FeedbackLauncher::class, ['panel' => 'testing'])->call('dismissRating');
+    expect($card())->toBeFalse();
+
+    $this->travel(31)->days();
+    expect($card())->toBeTrue();
+
+    $module = 'dtr';
+    Livewire::test(FeedbackLauncher::class, ['panel' => 'testing'])->call('dismissRating', true);
+    $module = 'leave';
+    expect($card())->toBeFalse()
+        ->and($plugin->asksForRatings())->toBeTrue();
+});
+
+it('narrows the board to a period or a release, and ignores dates the app does not offer', function (): void {
+    $ana = person();
+    $this->travelTo('2026-10-01 09:00');
+    post($ana, ['mood' => -2, 'modules' => ['dtr']]);
+    $this->travelTo('2026-11-20 09:00');
+    post($ana, ['mood' => 2, 'modules' => ['dtr']]);
+    FilamentFeedbackPlugin::get()->releases(['v2.0' => '2026-11-13', 'v1.0' => now()->setDate(2026, 9, 1)]);
+
+    signIn(person('Hr', admin: true));
+    $inbox = Livewire::test(FeedbackInbox::class);
+    $total = fn (string $since): int => $inbox->set('boardSince', $since)->instance()->getBoard()[0]['total'] ?? 0;
+
+    expect($inbox->instance()->getBoardPeriods())->toMatchArray(['2026-11-13' => 'Since v2.0', '2026-09-01' => 'Since v1.0'])
+        ->and($total(''))->toBe(2)
+        ->and($total('30d'))->toBe(1)
+        ->and($total('2026-11-13'))->toBe(1)
+        ->and($total('2026-09-01'))->toBe(2)
+        ->and($total('2026-11-19'))->toBe(2);
+});

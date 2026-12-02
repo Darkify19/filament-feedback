@@ -119,7 +119,7 @@ To keep editing the package live on a laptop, use a local `composer.json` overri
 | Item | Notes |
 |---|---|
 | Install in `tks` (Filament 5) and `KIOSK_UPLB` (Filament 4) | Fix what only a real app shows |
-| Board period filter ("since") | So "how did *this* release land" excludes older posts. Default: since the newest post's month |
+| Board period filter ("since") | ✅ v0.8.0: All time / Last 30 days / Last 90 days / "Since {release}" from `releases()`. Default stays All time, so the board never looks empty after a quiet month |
 | Click a board cell to filter the table | Module + mood |
 | Notify triagers on a new post (`->notifyTriagers(fn (): iterable)`) | Today only the event and the Chat ping fire |
 | Translations (`lang/en`) | All copy currently inline |
@@ -168,3 +168,4 @@ To keep editing the package live on a laptop, use a local `composer.json` overri
 | 2026-11-17 | v0.6.1: Send suggested and Import suggestions moved from the page header to the table header. In UPLB-TKS (SPA mode, mood board above the table) the page actions' modals never opened. |
 | 2026-11-17 | v0.6.2: Import suggestions dropped from the inbox (drafts arrive through `feedback:suggest`; triagers send them in bulk). The stats on top refresh after a reply or Send suggested. On Filament 3 in SPA mode, a poll or action before the table scrolls into view no longer breaks it (the inbox keeps the table's `x-ignore` until it loads). |
 | 2026-12-02 | v0.7.0: rating card (`ratingPrompts()`): "How is Leave working for you?" above the button on a module the person hasn't rated (no post with a mood tagging it), from the 3rd visit, at most once a day; "Not now" = 30 days, "Don't ask again" = never, both in `localStorage` per user. A face opens the sheet with module + mood picked (`mountAction('feedback', ['mood' => …])`). The launcher now resolves the page's module once, in `mount()`. Green on 3.3.60 and 5.11.2, looked at on both. |
+| 2026-12-02 | v0.8.0: rating card answers move to the database (`feedback_rating_dismissals`: `module` null = every module, `until` null = for good), so "Don't ask again" holds on every device; a tapped face also puts the card away for 30 days in case the sheet is closed unsent. The message box takes the focus when the sheet opens from a face. The board gets a period picker with the app's `releases()`. |
