@@ -19,6 +19,7 @@ use Filament\Forms\Components\ViewField;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Notifications\Notification;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Blade;
@@ -46,11 +47,21 @@ class FeedbackLauncher extends Component implements HasActions, HasForms
     #[Locked]
     public ?string $route = null;
 
+    /** The page's module (`moduleFromRoute()`), pre-picked in the sheet. */
+    #[Locked]
+    public ?string $module = null;
+
+    /** Whether to offer the rating card here: the browser still decides when it shows. */
+    #[Locked]
+    public bool $asksRating = false;
+
     public function mount(string $panel): void
     {
         $this->panel = $panel;
         $this->pageUrl = request()->fullUrl();
         $this->route = request()->route()?->getName();
+        $this->module = $this->plugin()->resolveModule($this->route, $this->pageUrl);
+        $this->asksRating = $this->module !== null && $this->plugin()->asksForRatings() && ! $this->hasRated($this->module);
     }
 
     /**
@@ -70,10 +81,11 @@ class FeedbackLauncher extends Component implements HasActions, HasForms
             // No modal icon: on Filament 3 it indents the whole form, which squeezes the boxes on phones.
             ->modalHeading('Feedback')
             ->modalDescription('About this page. Only you and the team who reads feedback see it.')
-            ->fillForm(fn (): array => [
+            // The rating card opens it with `['mood' => …]`, the face that was tapped.
+            ->fillForm(fn (array $arguments): array => [
                 'kind' => FeedbackKind::Feedback->value,
-                'modules' => array_filter([$this->plugin()->resolveModule($this->route, $this->pageUrl)]),
-                'mood' => null,
+                'modules' => array_filter([$this->module]),
+                'mood' => isset($arguments['mood']) ? FeedbackMood::tryFrom((int) $arguments['mood'])?->value : null,
                 'body' => null,
                 'screenshots' => [],
             ])
@@ -241,6 +253,41 @@ class FeedbackLauncher extends Component implements HasActions, HasForms
             ->all();
     }
 
+    /**
+     * Rated means a post with a mood that tags the module, whatever its status.
+     */
+    protected function hasRated(string $module): bool
+    {
+        return FeedbackPost::query()
+            ->ownedBy($this->user())
+            ->whereNotNull('mood')
+            ->pluck('modules')
+            ->flatten()
+            ->contains($module);
+    }
+
+    /**
+     * @return array{slug: string, label: string, icon: string|\BackedEnum|Htmlable|null, after: int, key: string}|null
+     */
+    protected function ratingCard(): ?array
+    {
+        if (! $this->asksRating) {
+            return null;
+        }
+
+        $plugin = $this->plugin();
+        $user = $this->user();
+
+        return [
+            'slug' => $this->module,
+            'label' => $plugin->getModules()[$this->module],
+            'icon' => $plugin->getModuleIcons()[$this->module] ?? null,
+            'after' => $plugin->getRatingPromptVisits(),
+            // Answers are kept per browser and per user, so a new device asks once more.
+            'key' => 'ffb-rate:'.$user->getMorphClass().':'.$user->getKey(),
+        ];
+    }
+
     public function unreadCount(): int
     {
         return FeedbackPost::query()->ownedBy($this->user())->withUnreadReplies()->count();
@@ -263,6 +310,7 @@ class FeedbackLauncher extends Component implements HasActions, HasForms
     {
         return view('filament-feedback::launcher', [
             'launcherAttributes' => $this->plugin()->getLauncherAttributes(),
+            'rating' => $this->ratingCard(),
         ]);
     }
 }

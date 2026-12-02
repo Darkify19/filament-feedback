@@ -1,5 +1,7 @@
 @php
+    use CarlJanzell\FilamentFeedback\Enums\FeedbackMood;
     use CarlJanzell\FilamentFeedback\FeedbackServiceProvider;
+    use CarlJanzell\FilamentFeedback\Support\Compat;
     use Filament\Support\Facades\FilamentAsset;
 @endphp
 
@@ -27,6 +29,74 @@
         x-data
         x-init="if (location.hash === '#feedback') { history.replaceState(null, '', location.pathname + location.search); $wire.mountAction('feedback') }"
     >
+        {{--
+            The rating card (ratingPrompts()): the server offers it only for a module this person
+            hasn't rated; the browser counts visits and remembers "Not now" and "Don't ask again".
+        --}}
+        @if ($rating)
+            <section
+                class="ffb-rate"
+                style="--ffb-accent: {{ Compat::color('primary', 600) }}"
+                aria-labelledby="ffb-rate-title"
+                x-cloak
+                x-show="open"
+                x-transition:enter="ffb-t"
+                x-transition:enter-start="ffb-t-out"
+                x-transition:enter-end="ffb-t-in"
+                x-transition:leave="ffb-t"
+                x-transition:leave-start="ffb-t-in"
+                x-transition:leave-end="ffb-t-out"
+                x-on:keydown.escape="later()"
+                x-data="{
+                    open: false,
+                    key: @js($rating['key']),
+                    slug: @js($rating['slug']),
+                    read() { try { return JSON.parse(localStorage.getItem(this.key)) ?? {} } catch { return {} } },
+                    write(state) { try { localStorage.setItem(this.key, JSON.stringify(state)) } catch {} },
+                    later() { const state = this.read(); (state.until ??= {})[this.slug] = Date.now() + 30 * 864e5; this.write(state); this.open = false },
+                    never() { this.write({ ...this.read(), never: true }); this.open = false },
+                    rate(mood) { this.later(); this.$wire.mountAction('feedback', { mood }) },
+                }"
+                x-init="
+                    const state = read()
+                    const visits = (state.visits ??= {})[slug] = (state.visits[slug] ?? 0) + 1
+                    write(state)
+                    if (! state.never && visits >= {{ $rating['after'] }} && Date.now() > (state.until?.[slug] ?? 0) && Date.now() - (state.shown ?? 0) > 864e5) {
+                        setTimeout(() => { if ($el.isConnected) { write({ ...read(), shown: Date.now() }); open = true } }, 2500)
+                    }
+                "
+            >
+                <div class="ffb-rate-head">
+                    @if ($rating['icon'])
+                        <span class="ffb-rate-icon"><x-filament::icon :icon="$rating['icon']" class="ffb-icon" /></span>
+                    @endif
+                    <div>
+                        <p id="ffb-rate-title" class="ffb-rate-title">How is {{ $rating['label'] }} working for you?</p>
+                        <p class="ffb-rate-hint">Tap a face, then add a short note.</p>
+                    </div>
+                </div>
+
+                <div class="ffb-moods">
+                    @foreach (FeedbackMood::cases() as $mood)
+                        <button
+                            type="button"
+                            class="ffb-mood"
+                            style="--ffb-tone: {{ Compat::color($mood->getColor(), 600) }}"
+                            x-on:click="rate(@js($mood->value))"
+                        >
+                            <x-filament::icon :icon="$mood->getIcon()" class="ffb-icon ffb-mood-icon" />
+                            <span>{{ $mood->getLabel() }}</span>
+                        </button>
+                    @endforeach
+                </div>
+
+                <div class="ffb-rate-foot">
+                    <button type="button" x-on:click="later()">Not now</button>
+                    <button type="button" x-on:click="never()">Don't ask again</button>
+                </div>
+            </section>
+        @endif
+
         {{ $this->feedbackAction }}
     </div>
 

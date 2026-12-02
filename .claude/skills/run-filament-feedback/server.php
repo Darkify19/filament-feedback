@@ -53,6 +53,8 @@ class RunPanelProvider extends TestPanelProvider
         }
 
         $panel->getPlugin('feedback')->suggestions();
+        // From the first visit, since every driver run is a fresh browser: /testing/leave shows the card.
+        $panel->getPlugin('feedback')->ratingPrompts(afterVisits: 1);
 
         return $panel
             ->pages([Filament\Pages\Dashboard::class]) // staff can't open the inbox; without a page they loop on /testing

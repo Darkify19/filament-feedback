@@ -27,6 +27,8 @@ sets a status. A board shows the mood for each module, so you can see how a rele
 - Modules stay compact: the page's module is pre-picked, the rest sit behind a search, and
   typing `#DTR` (or `#BreakRoom`, `#dtr`, …) in the message tags one with autocomplete.
 - Module chips use your app's own navigation icons.
+- Rating card (`ratingPrompts()`): "How is DTR working for you?" above the button, on a
+  module the person hasn't rated yet, with "Not now" and "Don't ask again".
 - Reactions (Thanks, Same here, Seen, Fixed) and a "Did this fix it?" check once a post is Done.
 - Screenshots on a post (`screenshots()`), private to the author and the team.
 - Suggested replies (`suggestions()`): a tool drafts replies, a triager sends them in one go
@@ -115,6 +117,7 @@ A one-panel app keeps both on (the default) and only sets `canTriage()`.
 | `allowUnsend(team: bool\|Closure, authors: bool\|Closure)` | team `true`, authors `false` | Who may unsend their own replies. An unsent reply stays as "… unsent a message". |
 | `screenshots(bool $enabled = true, ?string $disk = null)` | on, app's default disk | The Screenshots field in the sheet: up to 3 PNG, JPEG, WebP or GIF images, 5 MB each, stored privately under `feedback-screenshots/` and served only to the author and triagers who can read the post. Deleted with the post. |
 | `suggestions(bool\|Closure $enabled = true)` | off | Suggested replies in the inbox, for triagers. See [Suggested replies](#suggested-replies). Set it on the inbox's panel. |
+| `ratingPrompts(bool\|Closure $enabled = true, int $afterVisits = 3)` | off | The rating card. See [Asking for ratings](#asking-for-ratings). Needs `moduleFromRoute()`. Set it on the button's panel. |
 | `navigationGroup(?string)` | none | Where the inbox sits in the navigation. |
 
 Set it on the panel that has the button: posts are created there.
@@ -125,6 +128,16 @@ A module without an icon borrows one from your navigation: the plugin runs each 
 resource's route through `moduleFromRoute()`, and the first page that maps to a module lends
 it its navigation icon. So if `moduleFromRoute()` maps your DTR resource to `dtr`, the DTR
 chip shows the same icon as the DTR item in the sidebar. An `'icon'` in `modules()` wins.
+
+### Asking for ratings
+
+With `->ratingPrompts()`, a small card rises above the button: "How is Leave working for
+you?" and the five faces. It shows only on a page whose module `moduleFromRoute()` knows,
+only while the person has no post with a mood about that module, from their third visit to
+it (`afterVisits`), and at most once a day. A face opens the sheet with the module and the
+mood already picked, so they only add a note. "Not now" waits 30 days for that module;
+"Don't ask again" stops the card for good. Visits and both answers are kept in the browser
+(`localStorage`, per user), so a new browser asks once more.
 
 ### Moving the button
 

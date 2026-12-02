@@ -77,6 +77,10 @@ class FilamentFeedbackPlugin implements Plugin
 
     protected bool|Closure $hasSuggestions = false;
 
+    protected bool|Closure $hasRatingPrompts = false;
+
+    protected int $ratingPromptVisits = 3;
+
     public static function make(): static
     {
         return app(static::class);
@@ -489,6 +493,31 @@ class FilamentFeedbackPlugin implements Plugin
     public function hasSuggestions(): bool
     {
         return $this->isTriager() && (bool) $this->evaluate($this->hasSuggestions);
+    }
+
+    /**
+     * A small "How is DTR working for you?" card above the button, on pages whose module
+     * `moduleFromRoute()` knows and that the person hasn't rated yet. It waits for their
+     * `$afterVisits`-th visit to that module, shows at most once a day, sleeps 30 days on
+     * "Not now" and stops on "Don't ask again". A face opens the sheet with the module and
+     * mood picked. Visits and dismissals are kept in the browser.
+     */
+    public function ratingPrompts(bool|Closure $enabled = true, int $afterVisits = 3): static
+    {
+        $this->hasRatingPrompts = $enabled;
+        $this->ratingPromptVisits = max(1, $afterVisits);
+
+        return $this;
+    }
+
+    public function asksForRatings(): bool
+    {
+        return $this->moduleFromRoute !== null && (bool) $this->evaluate($this->hasRatingPrompts);
+    }
+
+    public function getRatingPromptVisits(): int
+    {
+        return $this->ratingPromptVisits;
     }
 
     /**

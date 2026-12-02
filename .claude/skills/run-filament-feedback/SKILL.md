@@ -49,6 +49,8 @@ node $D click 2 /testing/feedback '.fi-ta-row' --out inbox-thread.png   # triage
 node $D click 2 /testing/feedback '.fi-ta-row' '.ffb-unsend' --out unsent.png   # team unsends its reply
 node $D click 1 /testing/my-feedback '.ffb-composer textarea' 'type=One more thing' 'key=Shift+Enter' 'type=on Leave.' 'key=Enter'  # Enter sends
 FFB_PHONE=1 FFB_DARK=1 node $D shot 1 /testing/my-feedback phone-dark.png
+node $D click 1 /testing/leave wait=3500 --out rate.png              # rating card (the host asks from the 1st visit)
+node $D click 1 /testing/leave wait=3500 '.ffb-rate .ffb-mood >> text=Love it' --out rated.png  # sheet with Leave + Love it picked
 node $D eval 1 /testing/my-feedback "new Promise(r => setTimeout(() => r(!!window.ffbMotionStarted), 1500))"  # anime.js loaded?
 
 # Suggested replies in every state (safe, low confidence, stale, status-only, none); the host turns suggestions() on:
@@ -102,7 +104,7 @@ Filament 4 is the same with `^4.13.2`, Livewire `^3.6`, Testbench `^10.0`.
 ## Test
 
 ```bash
-vendor/bin/pest --compact      # 28 tests; no server needed
+vendor/bin/pest --compact      # 29 tests; no server needed
 vendor/bin/pint --test         # CI runs this too
 ```
 

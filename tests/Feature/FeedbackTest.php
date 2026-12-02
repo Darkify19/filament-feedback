@@ -380,3 +380,25 @@ it('attaches screenshots privately, for the author and the team only, and drops 
     $post->delete();
     Storage::disk('local')->assertMissing($path);
 });
+
+it('asks for a rating of the page\'s module until the person has rated it, and opens the sheet with the face they tapped', function (): void {
+    $ana = signIn(person());
+    $plugin = FilamentFeedbackPlugin::get()->moduleFromRoute(fn (): string => 'leave');
+
+    Livewire::test(FeedbackLauncher::class, ['panel' => 'testing'])->assertDontSee('How is Leave working for you?');
+
+    $plugin->ratingPrompts();
+    post($ana, ['kind' => 'question', 'mood' => null, 'modules' => ['leave']]);
+    post($ana, ['mood' => 1, 'modules' => ['dtr']]);
+
+    Livewire::test(FeedbackLauncher::class, ['panel' => 'testing'])
+        ->assertSee('How is Leave working for you?')
+        ->callAction('feedback', data: ['body' => 'Filing is quick now.'], arguments: ['mood' => '2'])
+        ->assertHasNoActionErrors();
+
+    expect(FeedbackPost::latest('id')->first())
+        ->modules->toBe(['leave'])
+        ->mood->toBe(FeedbackMood::LoveIt);
+
+    Livewire::test(FeedbackLauncher::class, ['panel' => 'testing'])->assertDontSee('How is Leave working for you?');
+});
