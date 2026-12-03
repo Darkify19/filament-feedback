@@ -36,7 +36,7 @@
         @if (filled($context['url'] ?? null))
             <div>
                 <dt>Sent from</dt>
-                <dd><a href="{{ $context['url'] }}" target="_blank" rel="noopener" class="ffb-link">{{ \Illuminate\Support\Str::limit(parse_url($context['url'], PHP_URL_PATH) ?: '/', 60) }}</a></dd>
+                <dd><a href="{{ $context['url'] }}" target="_blank" rel="noopener" class="ffb-link">{{ $post->pageLabel() ?? \Illuminate\Support\Str::limit(parse_url($context['url'], PHP_URL_PATH) ?: '/', 60) }}</a></dd>
             </div>
         @endif
         @if (filled($context['app_version'] ?? null))

@@ -295,6 +295,20 @@ it('writes a Chat ping with the kind, modules and mood', function (): void {
         ->toContain('> The DTR page is confusing.');
 });
 
+it('names the page a post came from by its sidebar label, beside its broader module', function (): void {
+    expect(FilamentFeedbackPlugin::pageLabel('filament.testing.pages.leave'))->toBe('Leave')
+        ->and(FilamentFeedbackPlugin::pageLabel('filament.testing.pages.renamed-since'))->toBeNull()
+        ->and(FilamentFeedbackPlugin::pageLabel(null))->toBeNull();
+
+    $ana = signIn(person());
+    $post = post($ana, ['context' => ['url' => 'http://localhost/testing/leave?tab=2', 'route' => 'filament.testing.pages.leave']]);
+
+    Livewire::withQueryParams(['post' => $post->id])->test(MyFeedback::class)
+        ->assertSeeHtml('class="ffb-link">Leave</a>');
+
+    expect(GoogleChatPing::text($post, ['dtr' => 'DTR']))->toStartWith('*Feedback* from Ana · DTR · on Leave · Frustrated');
+});
+
 it('hands View as the author and a same-host page, to triagers only', function (): void {
     $ana = person();
     $hr = person('Hr', admin: true);

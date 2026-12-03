@@ -38,6 +38,7 @@ final class GoogleChatPing
         $heading = collect([
             '*'.$post->kind->shortLabel().'* from '.$post->authorName(),
             $modules ?: null,
+            ($page = $post->pageLabel()) ? "on {$page}" : null,
             $post->mood?->getLabel(),
         ])->filter()->join(' · ');
 

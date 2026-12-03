@@ -98,7 +98,7 @@ class FeedbackLauncher extends Component implements HasActions, HasForms
             ->modalWidth('md')
             // No modal icon: on Filament 3 it indents the whole form, which squeezes the boxes on phones.
             ->modalHeading('Feedback')
-            ->modalDescription('About this page. Only you and the team who reads feedback see it.')
+            ->modalDescription(fn (): string => 'About '.(FilamentFeedbackPlugin::pageLabel($this->route) ?? 'this page').'. Only you and the team who reads feedback see it.')
             // The rating card opens it with `['mood' => …]`, the face that was tapped.
             ->fillForm(fn (array $arguments): array => [
                 'kind' => FeedbackKind::Feedback->value,

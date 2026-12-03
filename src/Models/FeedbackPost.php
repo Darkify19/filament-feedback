@@ -7,6 +7,7 @@ use CarlJanzell\FilamentFeedback\Enums\FeedbackKind;
 use CarlJanzell\FilamentFeedback\Enums\FeedbackMood;
 use CarlJanzell\FilamentFeedback\Enums\FeedbackStatus;
 use CarlJanzell\FilamentFeedback\Events\ReplyPosted;
+use CarlJanzell\FilamentFeedback\FilamentFeedbackPlugin;
 use Filament\Facades\Filament;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -215,5 +216,14 @@ class FeedbackPost extends Model
     public function authorName(): string
     {
         return $this->author ? Filament::getUserName($this->author) : 'Deleted user';
+    }
+
+    /**
+     * The sidebar name of the page it was sent from, read off the saved route, so posts written
+     * before it was asked for get one too.
+     */
+    public function pageLabel(): ?string
+    {
+        return FilamentFeedbackPlugin::pageLabel($this->context['route'] ?? null);
     }
 }

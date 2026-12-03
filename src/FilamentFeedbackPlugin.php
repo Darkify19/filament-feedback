@@ -285,6 +285,28 @@ class FilamentFeedbackPlugin implements Plugin
     }
 
     /**
+     * The sidebar name of the panel page a route serves ("Duty Roster"; every page of a resource
+     * gives the resource's), so a post says which page it came from even when its module is
+     * broader. Null for a route that isn't a panel page, or one removed since.
+     */
+    public static function pageLabel(?string $routeName): ?string
+    {
+        $class = Str::before((string) ($routeName ? Route::getRoutes()->getByName($routeName)?->getActionName() : null), '@');
+
+        try {
+            $label = match (true) {
+                is_subclass_of($class, ResourcePage::class) => $class::getResource()::getNavigationLabel(),
+                is_subclass_of($class, Page::class) => $class::getNavigationLabel(),
+                default => null,
+            };
+        } catch (Throwable) {
+            return null;
+        }
+
+        return filled($label) ? (string) $label : null;
+    }
+
+    /**
      * Who reads every post and replies as the team. Nobody, until you say so.
      */
     public function canTriage(bool|Closure $condition): static

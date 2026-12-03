@@ -53,7 +53,7 @@
                             @endif
                             @include('filament-feedback::module-chips', ['post' => $thread])
                             @if (filled($thread->context['url'] ?? null))
-                                <span class="ffb-small ffb-muted">Sent from <a href="{{ $thread->context['url'] }}" class="ffb-link">{{ Str::limit(parse_url($thread->context['url'], PHP_URL_PATH) ?: '/', 40) }}</a></span>
+                                <span class="ffb-small ffb-muted">Sent from <a href="{{ $thread->context['url'] }}" class="ffb-link">{{ $thread->pageLabel() ?? Str::limit(parse_url($thread->context['url'], PHP_URL_PATH) ?: '/', 40) }}</a></span>
                             @endif
                         </div>
                         @include('filament-feedback::timeline', ['post' => $thread])
