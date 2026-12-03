@@ -71,6 +71,21 @@ it('tags modules mentioned with # in the message, and counts them as picked', fu
         ->and(FilamentFeedbackPlugin::mentionText('Break Room'))->toBe('BreakRoom');
 });
 
+it('turns web links in a message into links that open in a new tab', function (): void {
+    $ana = person();
+    $post = post($ana);
+    $post->addReply(person('Hr', admin: true), "Request it here: https://tks.test/vpn-request?x=1&y=2.\nGuide: https://tks.test/guides#leave, not javascript:alert(1) or \"https://evil.test/\"onmouseover=\"x\"", fromTeam: true);
+
+    signIn($ana);
+    Livewire::withQueryParams(['post' => $post->id])->test(MyFeedback::class)
+        ->assertSeeHtml('<a class="ffb-link" href="https://tks.test/vpn-request?x=1&amp;y=2" target="_blank" rel="noopener noreferrer">https://tks.test/vpn-request?x=1&amp;y=2</a>.')
+        ->assertSeeHtml('href="https://tks.test/guides#leave"')
+        ->assertDontSeeHtml('<span class="ffb-mention">#leave</span>')
+        ->assertSeeHtml('href="https://evil.test/"')
+        ->assertDontSeeHtml('onmouseover="x"')
+        ->assertDontSeeHtml('href="javascript');
+});
+
 it('lets the author reply only on their own posts, and reopens the post', function (): void {
     $ana = person();
     $ben = person('Ben');

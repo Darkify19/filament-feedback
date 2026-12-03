@@ -11,15 +11,19 @@
     $canReact = $reactable !== null && $viewer !== null && ! $reactable->isWrittenBy($viewer) && ! ($type === 'reply' && $reactable->isUnsent());
     $summary = $reactable?->reactionSummary($viewer) ?? [];
 
-    // #Module mentions the current panel knows read as tags. Applied after escaping, so only
-    // the plugin's own <span> is markup; (?<![\w&]) skips entities like &#039;.
+    // Web links open in a new tab, and #Module mentions the current panel knows read as tags.
+    // One pass over the escaped text, so a link's #fragment is never read as a tag and only the
+    // plugin's own <a>/<span> is markup. A link stops at whitespace or an escaped quote and drops
+    // trailing punctuation ("see https://…/guide."); (?<![\w&]) skips entities like &#039;.
     $panel = \Filament\Facades\Filament::getCurrentPanel();
     $tokens = $panel?->hasPlugin('feedback') ? $panel->getPlugin('feedback')->mentionTokens() : [];
     $html = preg_replace_callback(
-        '/(?<![\w&])#([\pL\pN][\pL\pN_-]*)/u',
-        fn (array $match): string => isset($tokens[\Illuminate\Support\Str::lower(preg_replace('/[^\pL\pN]+/u', '', $match[1]))])
-            ? '<span class="ffb-mention">'.$match[0].'</span>'
-            : $match[0],
+        '~(?<url>https?://(?:(?!&quot;|&#039;)[^\s<])+(?<![.,;:!?)\]]))|(?<![\w&])#(?<tag>[\pL\pN][\pL\pN_-]*)~u',
+        fn (array $match): string => match (true) {
+            $match['url'] !== '' => '<a class="ffb-link" href="'.$match['url'].'" target="_blank" rel="noopener noreferrer">'.$match['url'].'</a>',
+            isset($tokens[\Illuminate\Support\Str::lower(preg_replace('/[^\pL\pN]+/u', '', $match['tag']))]) => '<span class="ffb-mention">'.$match[0].'</span>',
+            default => $match[0],
+        },
         e($body),
     );
 @endphp
