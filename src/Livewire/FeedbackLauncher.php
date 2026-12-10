@@ -172,6 +172,12 @@ class FeedbackLauncher extends Component implements HasActions, HasForms
                 ->visibility('private')
                 ->panelLayout('grid')
                 ->visible($this->plugin()->hasScreenshots()),
+            // A button, not a value: the picture it takes lands in the upload above.
+            ViewField::make('capture')
+                ->hiddenLabel()
+                ->view('filament-feedback::capture')
+                ->dehydrated(false)
+                ->visible($this->plugin()->hasScreenCapture()),
         ];
     }
 

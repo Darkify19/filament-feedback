@@ -76,6 +76,8 @@ class FilamentFeedbackPlugin implements Plugin
 
     protected ?string $screenshotDisk = null;
 
+    protected bool $hasScreenCapture = true;
+
     protected bool|Closure $hasSuggestions = false;
 
     protected bool|Closure $hasRatingPrompts = false;
@@ -485,11 +487,15 @@ class FilamentFeedbackPlugin implements Plugin
      * The "Screenshots" field in the sheet: up to 3 images, 5 MB each, saved privately on
      * `$disk` (the app's default disk unless given) and shown in the thread to the author and
      * the team only. Turn it off with `screenshots(false)`.
+     *
+     * Under it, "Capture this page" takes a picture of the page behind the sheet, in browsers
+     * that can share a tab (not on phones). Turn that button off with `capture: false`.
      */
-    public function screenshots(bool $enabled = true, ?string $disk = null): static
+    public function screenshots(bool $enabled = true, ?string $disk = null, bool $capture = true): static
     {
         $this->hasScreenshots = $enabled;
         $this->screenshotDisk = $disk;
+        $this->hasScreenCapture = $capture;
 
         return $this;
     }
@@ -497,6 +503,11 @@ class FilamentFeedbackPlugin implements Plugin
     public function hasScreenshots(): bool
     {
         return $this->hasScreenshots;
+    }
+
+    public function hasScreenCapture(): bool
+    {
+        return $this->hasScreenshots && $this->hasScreenCapture;
     }
 
     public function getScreenshotDisk(): string
