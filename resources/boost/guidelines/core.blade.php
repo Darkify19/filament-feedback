@@ -69,6 +69,8 @@ Pass the same `modules()` to every panel that registers the plugin; the inbox ne
 | `launcherAttributes(array)` | `[]` | Extra HTML attributes on the button wrapper. |
 | `impersonateUsing(?Closure $callback, bool\|Closure $can = true)` | off | "View as" on an inbox thread: sign in as the author and open the page they wrote from. The callback does the impersonating with the app's own package (no dependency here), gets `$author`, `$post`, `$url` (on this app and still routed, else null: fall back to their home) and `$guard`, and returns a redirect, or false. `$can` gets `$author`; triagers only. |
 | `navigationGroup(?string)` | none | Inbox navigation group. |
+| `myFeedbackNavigation(bool\|Closure = true)` | shown | Sidebar entry of My feedback: `false` hides it for everyone, a closure per person. Only the entry: the page, `MyFeedback::getUrl()` and `threadUrl()` keep working. Don't hide it with CSS. |
+| `inboxNavigation(bool\|Closure = true)` | shown | Same for the inbox's entry; access stays with `canTriage()`. |
 
 ### Common tasks
 

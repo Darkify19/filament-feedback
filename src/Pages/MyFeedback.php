@@ -58,6 +58,14 @@ class MyFeedback extends Page
         return 'heroicon-o-chat-bubble-left-right';
     }
 
+    /**
+     * Only the sidebar entry: the page itself is reachable either way.
+     */
+    public static function shouldRegisterNavigation(): bool
+    {
+        return FilamentFeedbackPlugin::get()->hasMyFeedbackNavigation();
+    }
+
     public static function getNavigationGroup(): ?string
     {
         return FilamentFeedbackPlugin::get()->getNavigationGroup();

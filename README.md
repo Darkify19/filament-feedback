@@ -120,6 +120,8 @@ A one-panel app keeps both on (the default) and only sets `canTriage()`.
 | `releases(array\|Closure $releases)` | none | Your releases, `label => date`, newest first. The inbox board offers each as "Since {label}". See [The board](#the-board). Set it on the inbox's panel. |
 | `ratingPrompts(bool\|Closure $enabled = true, int $afterVisits = 3)` | off | The rating card. See [Asking for ratings](#asking-for-ratings). Needs `moduleFromRoute()`. Set it on the button's panel. |
 | `navigationGroup(?string)` | none | Where the inbox sits in the navigation. |
+| `myFeedbackNavigation(bool\|Closure = true)` | shown | The sidebar entry of My feedback: `false` hides it for everyone, a closure decides per person. The page stays reachable, so you can link to it from your own menu with `MyFeedback::getUrl()`. |
+| `inboxNavigation(bool\|Closure = true)` | shown | The same for the inbox's sidebar entry. Who may open the inbox is still `canTriage()`. |
 
 Set it on the panel that has the button: posts are created there.
 

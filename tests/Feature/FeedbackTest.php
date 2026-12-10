@@ -472,3 +472,29 @@ it('narrows the board to a period or a release, and ignores dates the app does n
         ->and($total('2026-09-01'))->toBe(2)
         ->and($total('2026-11-19'))->toBe(2);
 });
+
+it('hides a sidebar entry for everyone or per person, and leaves the page reachable', function (): void {
+    $plugin = FilamentFeedbackPlugin::get();
+    $ana = signIn(person());
+
+    expect(MyFeedback::shouldRegisterNavigation())->toBeTrue()
+        ->and(FeedbackInbox::shouldRegisterNavigation())->toBeTrue();
+
+    $plugin->myFeedbackNavigation(false)->inboxNavigation(false);
+
+    expect(MyFeedback::shouldRegisterNavigation())->toBeFalse()
+        ->and(FeedbackInbox::shouldRegisterNavigation())->toBeFalse()
+        ->and(MyFeedback::canAccess())->toBeTrue();
+    $this->get(MyFeedback::getUrl())->assertOk();
+
+    $plugin->myFeedbackNavigation(fn (): bool => auth()->user()->is_admin);
+
+    expect(MyFeedback::shouldRegisterNavigation())->toBeFalse();
+
+    signIn(person('Hr', admin: true));
+
+    expect(MyFeedback::shouldRegisterNavigation())->toBeTrue();
+    $this->get(FeedbackInbox::getUrl())->assertOk();
+
+    $plugin->myFeedbackNavigation()->inboxNavigation();
+});

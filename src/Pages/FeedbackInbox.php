@@ -80,6 +80,14 @@ class FeedbackInbox extends Page implements HasTable
         return 'heroicon-o-chat-bubble-left-right';
     }
 
+    /**
+     * Only the sidebar entry: the page itself is reachable either way.
+     */
+    public static function shouldRegisterNavigation(): bool
+    {
+        return FilamentFeedbackPlugin::get()->hasInboxNavigation();
+    }
+
     public static function getNavigationGroup(): ?string
     {
         return FilamentFeedbackPlugin::get()->getNavigationGroup();
