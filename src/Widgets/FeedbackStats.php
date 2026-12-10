@@ -70,8 +70,8 @@ class FeedbackStats extends StatsOverviewWidget
         $open = FeedbackPost::query()->visibleToTeam()->whereIn('status', [FeedbackStatus::New, FeedbackStatus::Seen, FeedbackStatus::Planned])->count();
         $new = FeedbackPost::query()->visibleToTeam()->where('status', FeedbackStatus::New)->count();
 
-        return Stat::make('Posts, last '.static::DAYS.' days', FeedbackPost::query()->visibleToTeam()->where('created_at', '>=', $since)->count())
-            ->description("{$open} open · {$new} waiting for a first look")
+        return Stat::make(__('filament-feedback::feedback.stats.posts', ['days' => static::DAYS]), FeedbackPost::query()->visibleToTeam()->where('created_at', '>=', $since)->count())
+            ->description(__('filament-feedback::feedback.stats.posts_description', ['open' => $open, 'new' => $new]))
             ->descriptionIcon('heroicon-m-inbox')
             ->chart(collect(range(13, 0))->map(fn (int $daysAgo): int => $perDay[now()->subDays($daysAgo)->toDateString()] ?? 0)->all())
             ->color($new > 0 ? 'warning' : 'gray');
@@ -94,8 +94,8 @@ class FeedbackStats extends StatsOverviewWidget
 
         $total = FeedbackPost::query()->visibleToTeam()->where('created_at', '>=', $since)->count();
 
-        return Stat::make('First reply, median', $hours->isEmpty() ? '—' : static::duration($hours->median()))
-            ->description($hours->count().' of '.$total.' answered')
+        return Stat::make(__('filament-feedback::feedback.stats.first_reply'), $hours->isEmpty() ? '—' : static::duration($hours->median()))
+            ->description(__('filament-feedback::feedback.stats.first_reply_description', ['answered' => $hours->count(), 'total' => $total]))
             ->descriptionIcon('heroicon-m-clock')
             ->color('gray');
     }
@@ -106,8 +106,8 @@ class FeedbackStats extends StatsOverviewWidget
         $confirmed = (clone $done)->where('fix_confirmed', true)->count();
         $notFixed = FeedbackPost::query()->visibleToTeam()->where('fix_confirmed', false)->where('updated_at', '>=', $since)->count();
 
-        return Stat::make('Done, last '.static::DAYS.' days', $done->count())
-            ->description("{$confirmed} confirmed fixed · {$notFixed} not fixed")
+        return Stat::make(__('filament-feedback::feedback.stats.done', ['days' => static::DAYS]), $done->count())
+            ->description(__('filament-feedback::feedback.stats.done_description', ['confirmed' => $confirmed, 'not_fixed' => $notFixed]))
             ->descriptionIcon('heroicon-m-check-circle')
             ->color(match (true) {
                 $notFixed > 0 => 'danger',
@@ -129,16 +129,16 @@ class FeedbackStats extends StatsOverviewWidget
         $before = $average($since->copy()->subDays(static::DAYS), $since);
 
         if ($now === null) {
-            return Stat::make('Mood', '—')->description('No feedback with a mood yet')->color('gray');
+            return Stat::make(__('filament-feedback::feedback.stats.mood'), '—')->description(__('filament-feedback::feedback.stats.mood_empty'))->color('gray');
         }
 
         $label = FeedbackMood::from((int) round($now))->getLabel();
         $change = $before === null ? null : round($now - $before, 1);
 
-        return Stat::make('Mood', sprintf('%+.1f', $now))
+        return Stat::make(__('filament-feedback::feedback.stats.mood'), sprintf('%+.1f', $now))
             ->description($change === null
-                ? "Closest to {$label}"
-                : "Closest to {$label} · ".sprintf('%+.1f', $change).' vs the 30 days before')
+                ? __('filament-feedback::feedback.stats.mood_closest', ['mood' => $label])
+                : __('filament-feedback::feedback.stats.mood_change', ['mood' => $label, 'change' => sprintf('%+.1f', $change), 'days' => static::DAYS]))
             ->descriptionIcon(match (true) {
                 $change === null || $change == 0.0 => 'heroicon-m-minus',
                 $change > 0 => 'heroicon-m-arrow-trending-up',
@@ -154,9 +154,9 @@ class FeedbackStats extends StatsOverviewWidget
     public static function duration(float $hours): string
     {
         return match (true) {
-            $hours < 1 => max(1, (int) round($hours * 60)).'m',
-            $hours < 48 => round($hours, $hours < 10 ? 1 : 0).'h',
-            default => round($hours / 24, 1).'d',
+            $hours < 1 => __('filament-feedback::feedback.stats.minutes', ['count' => max(1, (int) round($hours * 60))]),
+            $hours < 48 => __('filament-feedback::feedback.stats.hours', ['count' => round($hours, $hours < 10 ? 1 : 0)]),
+            default => __('filament-feedback::feedback.stats.days', ['count' => round($hours / 24, 1)]),
         };
     }
 }

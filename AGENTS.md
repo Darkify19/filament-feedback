@@ -30,6 +30,7 @@ To see it in a browser (Testbench host app + headless Chrome, screenshots), use 
 | `src/Models/` | `FeedbackPost`, `FeedbackReply`, `FeedbackReaction`, `FeedbackSuggestion` (polymorphic authors) |
 | `src/Support/Compat.php` | Class names that differ between Filament 3 and 4/5 |
 | `resources/css/feedback.css` | All styling (plain CSS, no Tailwind) |
+| `lang/{locale}/feedback.php` | All copy (`__('filament-feedback::feedback.…')`), English and German |
 | `resources/boost/guidelines/core.blade.php` | Agent-facing usage guide shipped to apps |
 | `tests/Fixtures/` | Test panel, user model, a Leave page |
 
@@ -39,5 +40,7 @@ To see it in a browser (Testbench host app + headless Chrome, screenshots), use 
   before changing behaviour. They are settled; change them only on purpose.
 - Any change must work on Filament 3.3, 4 and 5. CI runs the matrix in `.github/workflows/ci.yaml`.
 - No Tailwind classes in views: host builds never scan vendor. Style in `resources/css/feedback.css`.
+- No inline copy in PHP or views: add the line to `lang/en/feedback.php` and to every other
+  language (`tests/Feature/TranslationsTest.php` fails on a missing key or placeholder).
 - When the public API changes (a plugin method, event, column, enum case), update
   `README.md` and `resources/boost/guidelines/core.blade.php` in the same commit.

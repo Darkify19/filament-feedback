@@ -122,7 +122,7 @@ To keep editing the package live on a laptop, use a local `composer.json` overri
 | Board period filter ("since") | ✅ v0.8.0: All time / Last 30 days / Last 90 days / "Since {release}" from `releases()`. Default stays All time, so the board never looks empty after a quiet month |
 | Click a board cell to filter the table | Module + mood |
 | Notify triagers on a new post (`->notifyTriagers(fn (): iterable)`) | Today only the event and the Chat ping fire |
-| Translations (`lang/en`) | All copy currently inline |
+| Translations (`lang/en`) | ✅ All copy in `lang/{locale}/feedback.php` (`filament-feedback::feedback.*`), English and German. Console output of the two commands stays English |
 | Publish to Packagist, README screenshots | Screenshots, docs site and listing image ✅ (`art/`, `docs/`, 2026-11-10). Packagist ✅ (auto-updated); Filament directory listing submitted, pending approval |
 
 ## v0.3 — Teammates' apps

@@ -60,6 +60,6 @@ class FeedbackReply extends Model
 
     public function authorName(): string
     {
-        return $this->author ? Filament::getUserName($this->author) : 'Deleted user';
+        return $this->author ? Filament::getUserName($this->author) : __('filament-feedback::feedback.deleted_user');
     }
 }

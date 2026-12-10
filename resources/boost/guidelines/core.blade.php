@@ -82,6 +82,7 @@ Pass the same `modules()` to every panel that registers the plugin; the inbox ne
 - **Stats on a dashboard:** add `CarlJanzell\FilamentFeedback\Widgets\FeedbackStats` to the panel's widgets. On the inbox only triagers see it; elsewhere the host page decides.
 - **Link to a thread or the inbox from outside the app:** `FilamentFeedbackPlugin::threadUrl($post->panel, $post->id)`, `FilamentFeedbackPlugin::inboxUrl()`.
 - **Draft replies for triagers (suggested replies):** turn on `suggestions()`, then `php artisan feedback:export --open` (JSON of posts waiting on the team, no author names, plus `recent_outcomes`: how earlier drafts were sent or edited), write `{"version": 1, "drafted_by": "…", "suggestions": [{"post_id", "for_reply_id", "reply", "status", "confidence", "note", "sources"}]}` and load it with `php artisan feedback:suggest file.json [--dry-run]`. `reply` null = status only; `for_reply_id` = the post's latest reply id in the export (a newer reply makes the draft stale); `confidence` `high|medium|low`; `note` is for triagers only. Never send replies from code to skip the triager; `CarlJanzell\FilamentFeedback\Actions\SendSuggestion` is what the inbox calls.
+- **Change the wording or add a language:** all copy is in `filament-feedback::feedback.*` (English and German ship). `php artisan vendor:publish --tag=filament-feedback-translations` copies it to `lang/vendor/filament-feedback/{locale}/feedback.php`; edit there, never in vendor.
 - **Read the plugin's config at runtime:** `FilamentFeedbackPlugin::get()` (current panel).
 
 ### Data

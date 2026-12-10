@@ -91,7 +91,7 @@
                 <span class="ffb-picker-chip">
                     <span class="ffb-picker-icon" x-html="option(slug)?.icon ?? ''"></span>
                     <span x-text="option(slug)?.label ?? slug"></span>
-                    <button type="button" class="ffb-picker-remove" x-on:click="gently($el.closest('.ffb-picker-chip'), () => remove(slug))" x-bind:aria-label="'Remove ' + (option(slug)?.label ?? slug)">
+                    <button type="button" class="ffb-picker-remove" x-on:click="gently($el.closest('.ffb-picker-chip'), () => remove(slug))" x-bind:aria-label="@js(__('filament-feedback::feedback.picker.remove', ['module' => ':module'])).replace(':module', option(slug)?.label ?? slug)">
                         <x-filament::icon icon="heroicon-m-x-mark" class="ffb-icon ffb-icon-sm" />
                     </button>
                 </span>
@@ -99,10 +99,10 @@
 
             <button type="button" class="ffb-picker-add" x-on:click="show()" x-bind:aria-expanded="open">
                 <x-filament::icon icon="heroicon-m-plus" class="ffb-icon ffb-icon-sm" />
-                <span x-text="picked.length ? 'Add' : 'Pick a part'"></span>
+                <span x-text="picked.length ? @js(__('filament-feedback::feedback.picker.add')) : @js(__('filament-feedback::feedback.picker.pick'))"></span>
             </button>
 
-            <span class="ffb-picker-hint" x-show="! open">or type <kbd>#</kbd> in your message</span>
+            <span class="ffb-picker-hint" x-show="! open">{!! __('filament-feedback::feedback.picker.hint', ['key' => '<kbd>#</kbd>']) !!}</span>
         </div>
 
         <div
@@ -120,8 +120,8 @@
             <input
                 type="search"
                 class="ffb-picker-search"
-                placeholder="Search parts of the app"
-                aria-label="Search parts of the app"
+                placeholder="{{ __('filament-feedback::feedback.picker.search') }}"
+                aria-label="{{ __('filament-feedback::feedback.picker.search') }}"
                 x-ref="search"
                 x-model="query"
                 x-on:keydown.enter.prevent="filter(query)[0] && add(filter(query)[0].slug)"
@@ -140,14 +140,14 @@
                         <x-filament::icon icon="heroicon-m-plus" class="ffb-icon ffb-icon-sm ffb-picker-plus" />
                     </button>
                 </template>
-                <p class="ffb-picker-empty" x-show="! filter(query).length" x-text="picked.length === options.length ? 'Every part is picked.' : 'No part of the app matches.'"></p>
+                <p class="ffb-picker-empty" x-show="! filter(query).length" x-text="picked.length === options.length ? @js(__('filament-feedback::feedback.picker.all_picked')) : @js(__('filament-feedback::feedback.picker.no_match'))"></p>
             </div>
         </div>
 
         <div
             class="ffb-mention-list"
             role="listbox"
-            aria-label="Tag a part of the app"
+            aria-label="{{ __('filament-feedback::feedback.picker.mentions') }}"
             x-show="suggestions.length"
             x-cloak
             x-transition:enter="ffb-t"

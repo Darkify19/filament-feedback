@@ -45,12 +45,12 @@ class MyFeedback extends Page
 
     public function getTitle(): string
     {
-        return 'My feedback';
+        return __('filament-feedback::feedback.my_feedback.title');
     }
 
     public static function getNavigationLabel(): string
     {
-        return 'My feedback';
+        return __('filament-feedback::feedback.my_feedback.title');
     }
 
     public static function getNavigationIcon(): ?string
@@ -89,7 +89,7 @@ class MyFeedback extends Page
         return [
             // The sheet lives in the launcher on every page; this just opens it.
             Action::make('newPost')
-                ->label('New post')
+                ->label(__('filament-feedback::feedback.my_feedback.new_post'))
                 ->icon('heroicon-o-plus')
                 ->alpineClickHandler("\$dispatch('ffb-open-sheet')"),
         ];
@@ -113,7 +113,7 @@ class MyFeedback extends Page
 
     public function reply(): void
     {
-        $this->validate(['draft' => ['required', 'max:5000']], [], ['draft' => 'reply']);
+        $this->validate(['draft' => ['required', 'max:5000']], [], ['draft' => __('filament-feedback::feedback.my_feedback.reply_attribute')]);
 
         $post = $this->selected();
         abort_if($post === null, 404);
@@ -125,7 +125,7 @@ class MyFeedback extends Page
 
         $this->draft = '';
 
-        Notification::make()->title('Reply sent')->success()->send();
+        Notification::make()->title(__('filament-feedback::feedback.my_feedback.reply_sent'))->success()->send();
     }
 
     /**
@@ -138,14 +138,14 @@ class MyFeedback extends Page
 
         if ($fixed) {
             $post->update(['fix_confirmed' => true]);
-            Notification::make()->title('Thanks for confirming')->success()->send();
+            Notification::make()->title(__('filament-feedback::feedback.my_feedback.fix_thanks'))->success()->send();
 
             return;
         }
 
-        $post->addReply($this->user(), 'This still isn\'t fixed for me.', fromTeam: false);
+        $post->addReply($this->user(), __('filament-feedback::feedback.my_feedback.not_fixed_reply'), fromTeam: false);
         $post->update(['status' => FeedbackStatus::New, 'fix_confirmed' => false, 'author_seen_at' => now()]);
-        Notification::make()->title('Reopened. The team will take another look.')->send();
+        Notification::make()->title(__('filament-feedback::feedback.my_feedback.reopened'))->send();
     }
 
     /**

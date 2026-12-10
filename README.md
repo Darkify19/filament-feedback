@@ -205,6 +205,19 @@ landed without older posts in the mix. Pass the releases from your changelog:
 ->releases(fn (): array => Release::latest('date')->limit(6)->pluck('date', 'name')->all())
 ```
 
+### Translations
+
+Every line of copy lives in `lang/{locale}/feedback.php` and follows the app's locale. English
+and German ship with the package. To change the wording, or to add a language, publish the files
+and edit them in `lang/vendor/filament-feedback`:
+
+```bash
+php artisan vendor:publish --tag=filament-feedback-translations
+```
+
+A pull request with a new language is welcome: copy `lang/en`, translate it, and the test suite
+checks that no key or placeholder is missing.
+
 ### Suggested replies
 
 Turn on `->suggestions()` and any tool can draft replies for the inbox: Claude, a script, or
