@@ -27,7 +27,12 @@
                 this.failed = false
                 try {
                     stream = await navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: 'browser' }, audio: false, preferCurrentTab: true, selfBrowserSurface: 'include' })
-                } catch {
+                } catch (error) {
+                    // Cancelled in the browser's dialog: say nothing. Blocked by the browser or a policy: say so.
+                    if (error?.name !== 'NotAllowedError' && error?.name !== 'AbortError') {
+                        console.error('filament-feedback: capture failed', error)
+                        this.failed = true
+                    }
                     return
                 }
                 this.busy = true
@@ -37,8 +42,15 @@
                     video.muted = true
                     video.srcObject = stream
                     await video.play()
-                    // The sheet has to be painted away, and the first frames of a share can be blank.
-                    await new Promise((resolve) => setTimeout(resolve, 400))
+                    // The sheet has to be painted away first. Then wait for a frame that was really
+                    // delivered: a share can start with none for a moment, and a still page sends few.
+                    const frame = (wait) => new Promise((resolve) => {
+                        const timer = setTimeout(resolve, wait)
+                        video.requestVideoFrameCallback?.(() => { clearTimeout(timer); resolve() })
+                    })
+                    await new Promise((resolve) => setTimeout(resolve, 350))
+                    await frame(700)
+                    for (let tries = 0; ! video.videoWidth && tries < 10; tries++) await frame(300)
                     const canvas = document.createElement('canvas')
                     canvas.width = video.videoWidth
                     canvas.height = video.videoHeight
@@ -50,7 +62,8 @@
                     if (! image || ! pond) throw new Error('No screenshot')
                     const name = 'screenshot-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + (image.type === 'image/png' ? '.png' : '.jpg')
                     await pond.addFile(new File([image], name, { type: image.type }))
-                } catch {
+                } catch (error) {
+                    console.error('filament-feedback: capture failed', error)
                     this.failed = true
                 } finally {
                     stream.getTracks().forEach((track) => track.stop())
