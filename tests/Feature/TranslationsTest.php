@@ -32,18 +32,41 @@ it('has every key and placeholder of the English copy in each other language', f
     }
 });
 
-it('leaves no key untranslated on screen', function (): void {
+it('has an English line for every key the code asks for', function (): void {
+    $english = Arr::dot(require __DIR__.'/../../lang/en/feedback.php');
+    $root = __DIR__.'/../..';
+    $files = [...File::allFiles("{$root}/src"), ...File::allFiles("{$root}/resources/views")];
+    $asked = 0;
+
+    foreach ($files as $file) {
+        // A key that ends in a dot or an underscore is finished at runtime (an enum's value): check its group instead.
+        preg_match_all("/'filament-feedback::feedback\.([a-z_.]+)'/", $file->getContents(), $found);
+
+        foreach ($found[1] as $key) {
+            $asked++;
+            $known = preg_match('/[._]$/', $key)
+                ? collect($english)->keys()->contains(fn (string $line): bool => str_starts_with($line, $key))
+                : array_key_exists($key, $english);
+
+            expect($known)->toBeTrue("{$file->getRelativePathname()} asks for {$key}");
+        }
+    }
+
+    expect($asked)->toBeGreaterThan(150);
+});
+
+it('shows no raw key on a page', function (): void {
     $ana = person();
     $hr = person('Hr', admin: true);
     $post = post($ana, ['status' => 'done']);
     $post->addReply($hr, 'Fixed in the next release.', fromTeam: true);
 
     signIn($ana);
-    Livewire::test(FeedbackLauncher::class, ['panel' => 'testing'])->mountAction('feedback')->assertDontSee('filament-feedback::');
+    Livewire::test(FeedbackLauncher::class, ['panel' => 'testing'])->assertDontSee('filament-feedback::');
     Livewire::withQueryParams(['post' => $post->id])->test(MyFeedback::class)->assertDontSee('filament-feedback::');
 
     signIn($hr);
-    Livewire::test(FeedbackInbox::class)->mountTableAction('open', $post)->assertDontSee('filament-feedback::');
+    Livewire::test(FeedbackInbox::class)->assertDontSee('filament-feedback::');
 });
 
 it('speaks German when the app does', function (): void {
