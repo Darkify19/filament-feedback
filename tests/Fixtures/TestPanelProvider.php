@@ -4,6 +4,7 @@ namespace CarlJanzell\FilamentFeedback\Tests\Fixtures;
 
 use CarlJanzell\FilamentFeedback\FilamentFeedbackPlugin;
 use CarlJanzell\FilamentFeedback\Tests\Fixtures\Pages\LeavePage;
+use CarlJanzell\FilamentFeedback\Tests\Fixtures\Resources\PayslipResource;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Illuminate\Support\Facades\View;
@@ -18,6 +19,7 @@ class TestPanelProvider extends PanelProvider
             ->path('testing')
             ->databaseNotifications()
             ->pages([LeavePage::class])
+            ->resources([PayslipResource::class])
             ->plugin(
                 FilamentFeedbackPlugin::make()
                     ->modules(['dtr' => ['label' => 'DTR', 'icon' => 'heroicon-o-calendar-days'], 'leave' => 'Leave'])

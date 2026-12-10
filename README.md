@@ -128,7 +128,9 @@ Set it on the panel that has the button: posts are created there.
 A module without an icon borrows one from your navigation: the plugin runs each page's and
 resource's route through `moduleFromRoute()`, and the first page that maps to a module lends
 it its navigation icon. So if `moduleFromRoute()` maps your DTR resource to `dtr`, the DTR
-chip shows the same icon as the DTR item in the sidebar. An `'icon'` in `modules()` wins.
+chip shows the same icon as the DTR item in the sidebar. A module no route maps to (a resource
+without pages has none) borrows from the resource or page whose slug it is named after. An
+`'icon'` in `modules()` wins.
 
 ### Asking for ratings
 

@@ -222,19 +222,20 @@ class FilamentFeedbackPlugin implements Plugin
     /**
      * slug => icon from the panel's own pages and resources, read off its GET routes (no
      * parameters) so it works the same on Filament 3, 4 and 5. The first page per module wins.
+     * A module no route maps to borrows from the resource or page whose slug it is named after.
      *
      * @return array<string, string|BackedEnum|Htmlable>
      */
     protected function navigationIcons(): array
     {
-        if ($this->moduleFromRoute === null || $this->panelId === null) {
+        if ($this->panelId === null) {
             return [];
         }
 
         $modules = $this->getModules();
         $icons = [];
 
-        foreach (Route::getRoutes()->getRoutes() as $route) {
+        foreach ($this->moduleFromRoute === null ? [] : Route::getRoutes()->getRoutes() as $route) {
             $name = $route->getName();
 
             if (! Str::startsWith((string) $name, "filament.{$this->panelId}.") || str_contains($route->uri(), '{') || ! in_array('GET', $route->methods(), true)) {
@@ -255,6 +256,23 @@ class FilamentFeedbackPlugin implements Plugin
             }
 
             if ($slug !== null && isset($modules[$slug]) && ! isset($icons[$slug])) {
+                $icons[$slug] = $icon;
+            }
+        }
+
+        // A resource without pages (managed only through relation managers, say) has no route
+        // to run through moduleFromRoute(): a module named after its slug borrows its icon.
+        $panel = Filament::getPanel($this->panelId);
+
+        foreach ([...$panel->getResources(), ...$panel->getPages()] as $class) {
+            try {
+                $slug = $class::getSlug();
+                $icon = $class::getNavigationIcon();
+            } catch (Throwable) {
+                continue;
+            }
+
+            if ($icon && isset($modules[$slug]) && ! isset($icons[$slug])) {
                 $icons[$slug] = $icon;
             }
         }
