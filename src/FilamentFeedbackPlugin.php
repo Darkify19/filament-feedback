@@ -56,6 +56,10 @@ class FilamentFeedbackPlugin implements Plugin
 
     protected ?string $navigationGroup = null;
 
+    protected bool|Closure $hasMyFeedbackNavigation = true;
+
+    protected bool|Closure $hasInboxNavigation = true;
+
     protected ?Closure $notifyAuthorUsing = null;
 
     protected ?Closure $impersonateUsing = null;
@@ -596,6 +600,38 @@ class FilamentFeedbackPlugin implements Plugin
     public function getNavigationGroup(): ?string
     {
         return $this->navigationGroup;
+    }
+
+    /**
+     * Whether My feedback has a sidebar entry: `false` for nobody, a closure to decide per
+     * person. The page stays where it is, so link to it yourself (`MyFeedback::getUrl()`),
+     * and the sheet and notifications still do.
+     */
+    public function myFeedbackNavigation(bool|Closure $condition = true): static
+    {
+        $this->hasMyFeedbackNavigation = $condition;
+
+        return $this;
+    }
+
+    public function hasMyFeedbackNavigation(): bool
+    {
+        return (bool) $this->evaluate($this->hasMyFeedbackNavigation);
+    }
+
+    /**
+     * The same for the inbox's sidebar entry. Who may open the inbox is still `canTriage()`.
+     */
+    public function inboxNavigation(bool|Closure $condition = true): static
+    {
+        $this->hasInboxNavigation = $condition;
+
+        return $this;
+    }
+
+    public function hasInboxNavigation(): bool
+    {
+        return (bool) $this->evaluate($this->hasInboxNavigation);
     }
 
     public function hasButton(): bool
