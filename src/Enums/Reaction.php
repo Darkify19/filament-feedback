@@ -17,12 +17,7 @@ enum Reaction: string implements HasIcon, HasLabel
 
     public function getLabel(): ?string
     {
-        return match ($this) {
-            self::Thanks => 'Thanks',
-            self::Same => 'Same here',
-            self::Seen => 'Seen',
-            self::Fixed => 'Fixed',
-        };
+        return __('filament-feedback::feedback.reactions.'.$this->value);
     }
 
     public function getIcon(): ?string

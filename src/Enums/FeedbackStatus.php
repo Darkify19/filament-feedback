@@ -15,12 +15,7 @@ enum FeedbackStatus: string implements HasColor, HasIcon, HasLabel
 
     public function getLabel(): ?string
     {
-        return match ($this) {
-            self::New => 'New',
-            self::Seen => 'Seen',
-            self::Planned => 'Planned',
-            self::Done => 'Done',
-        };
+        return __('filament-feedback::feedback.statuses.'.$this->value);
     }
 
     public function getColor(): string

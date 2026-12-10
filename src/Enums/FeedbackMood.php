@@ -19,13 +19,13 @@ enum FeedbackMood: int implements HasColor, HasIcon, HasLabel
 
     public function getLabel(): ?string
     {
-        return match ($this) {
-            self::LoveIt => 'Love it',
-            self::Good => 'Good',
-            self::Unsure => 'Unsure',
-            self::Frustrated => 'Frustrated',
-            self::Angry => 'Angry',
-        };
+        return __('filament-feedback::feedback.moods.'.match ($this) {
+            self::LoveIt => 'love_it',
+            self::Good => 'good',
+            self::Unsure => 'unsure',
+            self::Frustrated => 'frustrated',
+            self::Angry => 'angry',
+        });
     }
 
     public function getColor(): string

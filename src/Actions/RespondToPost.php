@@ -54,10 +54,10 @@ class RespondToPost
             }
 
             Notification::make()
-                ->title('The team replied to your '.Str::lower($post->kind->shortLabel()))
+                ->title(__('filament-feedback::feedback.kinds.'.$post->kind->value.'.replied'))
                 ->body(Str::limit(Str::squish($reply->body), 140))
                 ->icon('heroicon-o-chat-bubble-left-right')
-                ->actions($url ? [Compat::notificationAction('read')->label('Read the reply')->url($url)] : [])
+                ->actions($url ? [Compat::notificationAction('read')->label(__('filament-feedback::feedback.inbox.read_reply'))->url($url)] : [])
                 ->sendToDatabase($author);
         } catch (Throwable $exception) {
             report($exception);

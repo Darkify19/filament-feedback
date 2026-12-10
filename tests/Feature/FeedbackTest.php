@@ -410,6 +410,27 @@ it('attaches screenshots privately, for the author and the team only, and drops 
     Storage::disk('local')->assertMissing($path);
 });
 
+it('offers to capture the page under the screenshots field, unless turned off', function (): void {
+    signIn(person());
+    $plugin = FilamentFeedbackPlugin::get();
+    $launcher = new FeedbackLauncher;
+    $launcher->panel = 'testing';
+    $offered = fn (): bool => collect((fn () => $this->formComponents())->call($launcher))
+        ->first(fn ($field): bool => $field->getName() === 'capture')
+        ->isVisible();
+
+    expect($offered())->toBeTrue();
+
+    $plugin->screenshots(capture: false);
+    expect($offered())->toBeFalse()->and($plugin->hasScreenshots())->toBeTrue();
+
+    $plugin->screenshots(false);
+    expect($offered())->toBeFalse();
+
+    $plugin->screenshots();
+    expect($offered())->toBeTrue();
+});
+
 it('asks for a rating of the page\'s module until the person has rated it, and opens the sheet with the face they tapped', function (): void {
     $ana = signIn(person());
     $plugin = FilamentFeedbackPlugin::get()->moduleFromRoute(fn (): string => 'leave');

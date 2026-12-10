@@ -115,7 +115,7 @@ A one-panel app keeps both on (the default) and only sets `canTriage()`.
 | `chatWebhook(?string)` | none | A Google Chat space webhook. Each new post sends it one line. |
 | `developerPosts(bool $enabled, bool\|Closure $canRead, ?string $chatWebhook)` | on, every triager reads | The "For the developers" box. `canRead` limits who sees those posts in the inbox; `chatWebhook` pings the dev team's own space. |
 | `allowUnsend(team: bool\|Closure, authors: bool\|Closure)` | team `true`, authors `false` | Who may unsend their own replies. An unsent reply stays as "… unsent a message". |
-| `screenshots(bool $enabled = true, ?string $disk = null)` | on, app's default disk | The Screenshots field in the sheet: up to 3 PNG, JPEG, WebP or GIF images, 5 MB each, stored privately under `feedback-screenshots/` and served only to the author and triagers who can read the post. Deleted with the post. |
+| `screenshots(bool $enabled = true, ?string $disk = null, bool $capture = true)` | on, app's default disk, capture on | The Screenshots field in the sheet: up to 3 PNG, JPEG, WebP or GIF images, 5 MB each, stored privately under `feedback-screenshots/` and served only to the author and triagers who can read the post. Deleted with the post. Under it, **Capture this page** takes a picture of the page behind the sheet: the browser asks which tab to share, and one frame goes into the field like a dropped file. Shown only where the browser can do it (desktop, https or localhost); `capture: false` removes it. |
 | `suggestions(bool\|Closure $enabled = true)` | off | Suggested replies in the inbox, for triagers. See [Suggested replies](#suggested-replies). Set it on the inbox's panel. |
 | `releases(array\|Closure $releases)` | none | Your releases, `label => date`, newest first. The inbox board offers each as "Since {label}". See [The board](#the-board). Set it on the inbox's panel. |
 | `ratingPrompts(bool\|Closure $enabled = true, int $afterVisits = 3)` | off | The rating card. See [Asking for ratings](#asking-for-ratings). Needs `moduleFromRoute()`. Set it on the button's panel. |
@@ -204,6 +204,19 @@ landed without older posts in the mix. Pass the releases from your changelog:
 ```php
 ->releases(fn (): array => Release::latest('date')->limit(6)->pluck('date', 'name')->all())
 ```
+
+### Translations
+
+Every line of copy lives in `lang/{locale}/feedback.php` and follows the app's locale. English
+and German ship with the package. To change the wording, or to add a language, publish the files
+and edit them in `lang/vendor/filament-feedback`:
+
+```bash
+php artisan vendor:publish --tag=filament-feedback-translations
+```
+
+A pull request with a new language is welcome: copy `lang/en`, translate it, and the test suite
+checks that no key or placeholder is missing.
 
 ### Suggested replies
 

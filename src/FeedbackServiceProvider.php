@@ -20,6 +20,7 @@ class FeedbackServiceProvider extends ServiceProvider
     {
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'filament-feedback');
+        $this->loadTranslationsFrom(__DIR__.'/../lang', 'filament-feedback');
 
         // Plain CSS, published by `php artisan filament:assets`: the host's Tailwind build
         // never scans this package, so its views can't rely on utility classes.
@@ -36,6 +37,7 @@ class FeedbackServiceProvider extends ServiceProvider
         Livewire::component('filament-feedback-stats', FeedbackStats::class);
 
         if ($this->app->runningInConsole()) {
+            $this->publishes([__DIR__.'/../lang' => $this->app->langPath('vendor/filament-feedback')], 'filament-feedback-translations');
             $this->commands([ExportFeedback::class, SuggestReplies::class]);
         }
     }

@@ -88,7 +88,7 @@ class FeedbackLauncher extends Component implements HasActions, HasForms
     public function feedbackAction(): Action
     {
         return Action::make('feedback')
-            ->label('Feedback')
+            ->label(__('filament-feedback::feedback.sheet.button'))
             ->icon('heroicon-o-chat-bubble-left-right')
             ->badge(fn (): ?int => $this->unreadCount() ?: null)
             ->badgeColor('danger')
@@ -97,8 +97,8 @@ class FeedbackLauncher extends Component implements HasActions, HasForms
             ->extraModalWindowAttributes(['class' => 'ffb-sheet'])
             ->modalWidth('md')
             // No modal icon: on Filament 3 it indents the whole form, which squeezes the boxes on phones.
-            ->modalHeading('Feedback')
-            ->modalDescription(fn (): string => 'About '.(FilamentFeedbackPlugin::pageLabel($this->route) ?? 'this page').'. Only you and the team who reads feedback see it.')
+            ->modalHeading(__('filament-feedback::feedback.sheet.heading'))
+            ->modalDescription(fn (): string => __('filament-feedback::feedback.sheet.description', ['page' => FilamentFeedbackPlugin::pageLabel($this->route) ?? __('filament-feedback::feedback.sheet.this_page')]))
             // The rating card opens it with `['mood' => …]`, the face that was tapped.
             ->fillForm(fn (array $arguments): array => [
                 'kind' => FeedbackKind::Feedback->value,
@@ -111,10 +111,10 @@ class FeedbackLauncher extends Component implements HasActions, HasForms
             ->modalContent(fn (): ?View => ($unread = $this->unreadCount()) > 0
                 ? view('filament-feedback::sheet-notice', ['unread' => $unread, 'url' => FilamentFeedbackPlugin::threadUrl($this->panel)])
                 : null)
-            ->modalSubmitActionLabel('Send')
+            ->modalSubmitActionLabel(__('filament-feedback::feedback.sheet.send'))
             ->extraModalFooterActions([
                 Action::make('myFeedback')
-                    ->label('My feedback')
+                    ->label(__('filament-feedback::feedback.sheet.my_feedback'))
                     ->link()
                     ->color('gray')
                     ->url(FilamentFeedbackPlugin::threadUrl($this->panel)),
@@ -141,32 +141,27 @@ class FeedbackLauncher extends Component implements HasActions, HasForms
             // Compact on purpose: the page's module pre-picked, the rest behind a search, and
             // `#Module` in the message adds one too. A wall of chips is too much past a handful.
             ViewField::make('modules')
-                ->label('Which parts of the app?')
+                ->label(__('filament-feedback::feedback.sheet.modules'))
                 ->view('filament-feedback::module-picker')
                 ->viewData(['options' => $this->pickerOptions()])
                 ->visible($modules !== [])
                 ->required(fn ($get): bool => (FeedbackKind::fromState($get('kind'))?->isScored() ?? false)
                     && $this->plugin()->modulesMentionedIn($get('body')) === []),
             ViewField::make('mood')
-                ->label('How do you feel about it?')
+                ->label(__('filament-feedback::feedback.sheet.mood'))
                 ->view('filament-feedback::mood-picker')
                 ->in(array_map(fn (FeedbackMood $mood): int => $mood->value, FeedbackMood::cases()))
                 ->visible(fn ($get): bool => FeedbackKind::fromState($get('kind'))?->isScored() ?? false)
                 ->required(fn ($get): bool => FeedbackKind::fromState($get('kind'))?->isScored() ?? false),
             Textarea::make('body')
-                ->placeholder($modules !== [] ? 'Type # to tag a part of the app' : null)
-                ->label(fn ($get): string => match (FeedbackKind::fromState($get('kind'))) {
-                    FeedbackKind::Question => 'Your question',
-                    FeedbackKind::Problem => 'What went wrong, and what were you doing?',
-                    FeedbackKind::Developers => 'What should the developers know?',
-                    default => 'What would you like us to know?',
-                })
+                ->placeholder($modules !== [] ? __('filament-feedback::feedback.sheet.body_placeholder') : null)
+                ->label(fn ($get): string => __('filament-feedback::feedback.kinds.'.(FeedbackKind::fromState($get('kind')) ?? FeedbackKind::Feedback)->value.'.body'))
                 ->rows(4)
                 ->maxLength(5000)
                 ->required(),
             FileUpload::make('screenshots')
-                ->label('Screenshots')
-                ->helperText('Optional. Up to 3 images. Only you and the team see them.')
+                ->label(__('filament-feedback::feedback.sheet.screenshots'))
+                ->helperText(__('filament-feedback::feedback.sheet.screenshots_help'))
                 ->multiple()
                 ->maxFiles(3)
                 ->maxSize(5120)
@@ -177,6 +172,12 @@ class FeedbackLauncher extends Component implements HasActions, HasForms
                 ->visibility('private')
                 ->panelLayout('grid')
                 ->visible($this->plugin()->hasScreenshots()),
+            // A button, not a value: the picture it takes lands in the upload above.
+            ViewField::make('capture')
+                ->hiddenLabel()
+                ->view('filament-feedback::capture')
+                ->dehydrated(false)
+                ->visible($this->plugin()->hasScreenCapture()),
         ];
     }
 
@@ -222,10 +223,10 @@ class FeedbackLauncher extends Component implements HasActions, HasForms
         $url = FilamentFeedbackPlugin::threadUrl($this->panel, $post->getKey());
 
         Notification::make()
-            ->title('Sent. Thank you!')
-            ->body('You\'ll get a notification when the team replies.')
+            ->title(__('filament-feedback::feedback.sheet.sent'))
+            ->body(__('filament-feedback::feedback.sheet.sent_body'))
             ->success()
-            ->actions($url ? [Compat::notificationAction('follow')->label('Follow it in My feedback')->url($url)] : [])
+            ->actions($url ? [Compat::notificationAction('follow')->label(__('filament-feedback::feedback.sheet.follow'))->url($url)] : [])
             ->send();
     }
 

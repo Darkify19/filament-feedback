@@ -36,16 +36,16 @@ final class GoogleChatPing
         $modules = collect($post->modules ?? [])->map(fn (string $slug): string => $moduleLabels[$slug] ?? $slug)->join(', ');
 
         $heading = collect([
-            '*'.$post->kind->shortLabel().'* from '.$post->authorName(),
+            __('filament-feedback::feedback.chat.heading', ['kind' => $post->kind->shortLabel(), 'name' => $post->authorName()]),
             $modules ?: null,
-            ($page = $post->pageLabel()) ? "on {$page}" : null,
+            ($page = $post->pageLabel()) ? __('filament-feedback::feedback.chat.on_page', ['page' => $page]) : null,
             $post->mood?->getLabel(),
         ])->filter()->join(' · ');
 
         $lines = [$heading, '> '.Str::limit(Str::squish($post->body), 280)];
 
         if ($url = FilamentFeedbackPlugin::inboxUrl()) {
-            $lines[] = "<{$url}|Open the feedback inbox in ".config('app.name').'>';
+            $lines[] = "<{$url}|".__('filament-feedback::feedback.chat.open_inbox', ['app' => config('app.name')]).'>';
         }
 
         return implode("\n", $lines);

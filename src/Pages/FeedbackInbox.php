@@ -35,7 +35,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Str;
 use LogicException;
 use Throwable;
 
@@ -67,12 +66,12 @@ class FeedbackInbox extends Page implements HasTable
 
     public function getTitle(): string
     {
-        return 'Feedback';
+        return __('filament-feedback::feedback.inbox.title');
     }
 
     public static function getNavigationLabel(): string
     {
-        return 'Feedback';
+        return __('filament-feedback::feedback.inbox.title');
     }
 
     public static function getNavigationIcon(): ?string
@@ -108,26 +107,28 @@ class FeedbackInbox extends Page implements HasTable
                 ->when($suggestions, fn (Builder $query) => $query->with('pendingSuggestion')->withMax('replies', 'id')))
             ->columns([
                 TextColumn::make('created_at')
-                    ->label('Sent')
+                    ->label(__('filament-feedback::feedback.inbox.sent'))
                     ->since()
                     ->dateTimeTooltip()
                     ->sortable(),
                 TextColumn::make('author_name')
-                    ->label('From')
+                    ->label(__('filament-feedback::feedback.inbox.from'))
                     ->state(fn (FeedbackPost $record): string => $record->authorName())
                     ->weight(FontWeight::SemiBold)
                     ->description(fn (FeedbackPost $record): string => $record->kind->shortLabel()),
                 TextColumn::make('mood')
+                    ->label(__('filament-feedback::feedback.inbox.mood'))
                     ->badge()
                     ->placeholder('—'),
                 TextColumn::make('modules')
+                    ->label(__('filament-feedback::feedback.inbox.modules'))
                     ->badge()
                     ->color('gray')
                     ->formatStateUsing(fn (string $state): string => $modules[$state] ?? $state)
                     ->icon(fn (?string $state) => $icons[$state ?? ''] ?? null)
                     ->placeholder('—'),
                 TextColumn::make('body')
-                    ->label('Message')
+                    ->label(__('filament-feedback::feedback.inbox.message'))
                     ->limit(110)
                     ->wrap()
                     ->searchable(),
@@ -135,7 +136,7 @@ class FeedbackInbox extends Page implements HasTable
                 // would send it, grey when a person has to open it first. No column of its own: the
                 // message is the column that needs the room.
                 TextColumn::make('replies_count')
-                    ->label('Replies')
+                    ->label(__('filament-feedback::feedback.inbox.replies'))
                     ->numeric()
                     ->alignCenter()
                     ->icon(fn (FeedbackPost $record): ?string => $suggestions && $record->pendingSuggestion ? 'heroicon-m-sparkles' : null)
@@ -143,23 +144,25 @@ class FeedbackInbox extends Page implements HasTable
                     ->iconColor(fn (FeedbackPost $record): string => $suggestions && $this->suggestionOf($record)?->isSafeToSend() ? 'primary' : 'gray')
                     ->tooltip(fn (FeedbackPost $record): ?string => $suggestions ? $this->suggestionTooltip($this->suggestionOf($record)) : null),
                 TextColumn::make('status')
+                    ->label(__('filament-feedback::feedback.inbox.status'))
                     ->badge(),
             ])
             ->filters([
-                SelectFilter::make('status')->options(FeedbackStatus::class),
-                SelectFilter::make('kind')->label('Type')->options(collect(FilamentFeedbackPlugin::get()->getKinds())->filter(fn (FeedbackKind $kind): bool => $kind !== FeedbackKind::Developers || FilamentFeedbackPlugin::get()->canReadDeveloperPosts())->mapWithKeys(fn (FeedbackKind $kind): array => [$kind->value => $kind->shortLabel()])->all()),
-                SelectFilter::make('mood')->options(FeedbackMood::class),
+                SelectFilter::make('status')->label(__('filament-feedback::feedback.inbox.status'))->options(FeedbackStatus::class),
+                SelectFilter::make('kind')->label(__('filament-feedback::feedback.inbox.type'))->options(collect(FilamentFeedbackPlugin::get()->getKinds())->filter(fn (FeedbackKind $kind): bool => $kind !== FeedbackKind::Developers || FilamentFeedbackPlugin::get()->canReadDeveloperPosts())->mapWithKeys(fn (FeedbackKind $kind): array => [$kind->value => $kind->shortLabel()])->all()),
+                SelectFilter::make('mood')->label(__('filament-feedback::feedback.inbox.mood'))->options(FeedbackMood::class),
                 SelectFilter::make('module')
+                    ->label(__('filament-feedback::feedback.inbox.module'))
                     ->options($modules)
                     ->visible($modules !== [])
                     ->query(fn (Builder $query, array $data): Builder => filled($data['value'] ?? null)
                         ? $query->whereJsonContains('modules', $data['value'])
                         : $query),
                 TernaryFilter::make('suggestion')
-                    ->label('Suggestion')
-                    ->placeholder('All')
-                    ->trueLabel('Has one')
-                    ->falseLabel('None')
+                    ->label(__('filament-feedback::feedback.suggestions.filter'))
+                    ->placeholder(__('filament-feedback::feedback.suggestions.filter_all'))
+                    ->trueLabel(__('filament-feedback::feedback.suggestions.filter_has'))
+                    ->falseLabel(__('filament-feedback::feedback.suggestions.filter_none'))
                     ->queries(
                         true: fn (Builder $query): Builder => $query->whereHas('suggestions', fn (Builder $suggestions) => $suggestions->pending()),
                         false: fn (Builder $query): Builder => $query->whereDoesntHave('suggestions', fn (Builder $suggestions) => $suggestions->pending()),
@@ -169,11 +172,11 @@ class FeedbackInbox extends Page implements HasTable
             ->filtersFormColumns($suggestions ? 5 : 4)
             ->actions([
                 Compat::tableAction('open')
-                    ->label('Open')
+                    ->label(__('filament-feedback::feedback.inbox.open'))
                     ->icon('heroicon-o-chat-bubble-left-right')
                     ->slideOver()
                     ->modalWidth('xl')
-                    ->modalHeading(fn (FeedbackPost $record): string => $record->kind->shortLabel().' from '.$record->authorName())
+                    ->modalHeading(fn (FeedbackPost $record): string => __('filament-feedback::feedback.inbox.open_heading', ['kind' => $record->kind->shortLabel(), 'name' => $record->authorName()]))
                     ->modalContent(fn (FeedbackPost $record) => view('filament-feedback::thread', [
                         'post' => $record->load(['reactions', 'replies.author', 'replies.reactions']),
                         'modules' => $modules,
@@ -202,12 +205,12 @@ class FeedbackInbox extends Page implements HasTable
                         // Which suggestion the box was filled from, so Save records how it went out.
                         Hidden::make('suggestion'),
                         Textarea::make('reply')
-                            ->label('Reply')
-                            ->helperText('The author sees this on My feedback and gets a notification.')
+                            ->label(__('filament-feedback::feedback.inbox.reply'))
+                            ->helperText(__('filament-feedback::feedback.inbox.reply_help'))
                             ->rows(4)
                             ->maxLength(ImportSuggestions::MAX_REPLY_LENGTH)
                             ->hintAction(Compat::formAction('discardSuggestion')
-                                ->label('Discard suggestion')
+                                ->label(__('filament-feedback::feedback.suggestions.discard'))
                                 ->icon('heroicon-m-x-mark')
                                 ->color('gray')
                                 ->visible(fn ($get): bool => filled($get('suggestion')))
@@ -219,22 +222,23 @@ class FeedbackInbox extends Page implements HasTable
                                     $this->suggestionCounts = null;
                                 })),
                         ToggleButtons::make('status')
+                            ->label(__('filament-feedback::feedback.inbox.status'))
                             ->options(FeedbackStatus::class)
                             ->inline()
                             ->required(),
                     ])
-                    ->modalSubmitActionLabel('Save')
+                    ->modalSubmitActionLabel(__('filament-feedback::feedback.inbox.save'))
                     ->action(fn (array $data, FeedbackPost $record) => $this->respond($record, $data)),
             ])
             ->headerActions($suggestions ? [$this->sendSuggestedAction()] : [])
             ->bulkActions($suggestions ? [
                 Compat::bulkAction('sendSuggestions')
-                    ->label('Send suggestions')
+                    ->label(__('filament-feedback::feedback.suggestions.send_selected'))
                     ->icon('heroicon-m-paper-airplane')
                     ->requiresConfirmation()
-                    ->modalHeading('Send the suggested replies?')
-                    ->modalDescription('Each selected post that has a suggestion gets it, sent as you, low-confidence ones too. A suggestion whose thread changed after it was drafted is skipped: open that post instead.')
-                    ->modalSubmitActionLabel('Send')
+                    ->modalHeading(__('filament-feedback::feedback.suggestions.send_selected_heading'))
+                    ->modalDescription(__('filament-feedback::feedback.suggestions.send_selected_description'))
+                    ->modalSubmitActionLabel(__('filament-feedback::feedback.suggestions.send'))
                     ->action(fn (Collection $records) => $this->sendDrafts(
                         $this->pendingSuggestions()->whereIn('feedback_post_id', $records->modelKeys()),
                         includeLow: true,
@@ -246,8 +250,8 @@ class FeedbackInbox extends Page implements HasTable
             ->striped()
             ->poll('30s')
             ->emptyStateIcon('heroicon-o-chat-bubble-left-right')
-            ->emptyStateHeading('No feedback yet')
-            ->emptyStateDescription('Posts from the Feedback button land here.');
+            ->emptyStateHeading(__('filament-feedback::feedback.inbox.empty'))
+            ->emptyStateDescription(__('filament-feedback::feedback.inbox.empty_hint'));
     }
 
     /**
@@ -270,12 +274,12 @@ class FeedbackInbox extends Page implements HasTable
                 ? app(SendSuggestion::class)->execute($suggestion, $user, (string) ($data['reply'] ?? ''), $status)
                 : app(RespondToPost::class)->execute($post, $user, $data['reply'] ?? null, $status);
         } catch (LogicException) {
-            Notification::make()->title('Someone else already sent or discarded this suggestion')->body('Nothing was sent. Open the post again to see where it stands.')->warning()->send();
+            Notification::make()->title(__('filament-feedback::feedback.suggestions.taken'))->body(__('filament-feedback::feedback.suggestions.taken_body'))->warning()->send();
 
             return;
         }
 
-        Notification::make()->title($reply ? 'Reply sent' : 'Saved')->success()->send();
+        Notification::make()->title($reply ? __('filament-feedback::feedback.inbox.reply_sent') : __('filament-feedback::feedback.inbox.saved'))->success()->send();
         $this->statsChanged();
     }
 
@@ -296,15 +300,15 @@ class FeedbackInbox extends Page implements HasTable
     protected function sendSuggestedAction(): mixed
     {
         return Compat::tableAction('sendSuggested')
-            ->label(fn (): string => 'Send suggested ('.$this->suggestionCounts()['send'].')')
+            ->label(fn (): string => __('filament-feedback::feedback.suggestions.send_all', ['count' => $this->suggestionCounts()['send']]))
             ->icon('heroicon-m-paper-airplane')
             ->button()
             ->visible(fn (): bool => $this->suggestionCounts()['send'] > 0)
             ->requiresConfirmation()
             ->modalIcon('heroicon-o-paper-airplane')
-            ->modalHeading(fn (): string => 'Send '.$this->suggestionCounts()['send'].' suggested '.Str::plural('reply', $this->suggestionCounts()['send']).'?')
+            ->modalHeading(fn (): string => trans_choice('filament-feedback::feedback.suggestions.send_all_heading', $this->suggestionCounts()['send']))
             ->modalDescription(fn (): string => $this->sendAllDescription())
-            ->modalSubmitActionLabel('Send')
+            ->modalSubmitActionLabel(__('filament-feedback::feedback.suggestions.send'))
             ->action(fn () => $this->sendDrafts($this->pendingSuggestions(), includeLow: false));
     }
 
@@ -343,12 +347,12 @@ class FeedbackInbox extends Page implements HasTable
     {
         $counts = $this->suggestionCounts();
         $held = array_filter([
-            $counts['low'] ? $counts['low'].' low-confidence' : null,
-            $counts['stale'] ? $counts['stale'].' where the thread changed after drafting' : null,
+            $counts['low'] ? __('filament-feedback::feedback.suggestions.held_low', ['count' => $counts['low']]) : null,
+            $counts['stale'] ? __('filament-feedback::feedback.suggestions.held_stale', ['count' => $counts['stale']]) : null,
         ]);
 
-        return 'Replies go out as you, and each author is notified.'
-            .($held ? ' Skipped, for you to open first: '.implode(' and ', $held).'.' : '');
+        return __('filament-feedback::feedback.suggestions.send_all_description')
+            .($held ? ' '.__('filament-feedback::feedback.suggestions.send_all_held', ['held' => implode(__('filament-feedback::feedback.suggestions.held_and'), $held)]) : '');
     }
 
     /**
@@ -360,17 +364,17 @@ class FeedbackInbox extends Page implements HasTable
     {
         $user = Filament::auth()->user();
         $sent = 0;
-        $skipped = ['low confidence' => 0, 'thread changed' => 0, 'failed' => 0];
+        $skipped = ['low' => 0, 'stale' => 0, 'failed' => 0];
 
         foreach ($suggestions->get() as $suggestion) {
             if ($suggestion->isStale()) {
-                $skipped['thread changed']++;
+                $skipped['stale']++;
 
                 continue;
             }
 
             if (! $includeLow && $suggestion->confidence === SuggestionConfidence::Low) {
-                $skipped['low confidence']++;
+                $skipped['low']++;
 
                 continue;
             }
@@ -386,10 +390,12 @@ class FeedbackInbox extends Page implements HasTable
 
         $this->statsChanged();
         $skippedCount = array_sum($skipped);
-        $reasons = collect($skipped)->filter()->map(fn (int $count, string $reason): string => "{$count} {$reason}")->implode(', ');
+        $reasons = collect($skipped)->filter()->map(fn (int $count, string $reason): string => __('filament-feedback::feedback.suggestions.skipped_'.$reason, ['count' => $count]))->implode(', ');
 
         Notification::make()
-            ->title("Sent {$sent}".($skippedCount ? " · skipped {$skippedCount} ({$reasons})" : ''))
+            ->title($skippedCount
+                ? __('filament-feedback::feedback.suggestions.sent_skipped', ['count' => $sent, 'skipped' => $skippedCount, 'reasons' => $reasons])
+                : __('filament-feedback::feedback.suggestions.sent', ['count' => $sent]))
             ->status($skipped['failed'] ? 'warning' : 'success')
             ->send();
     }
@@ -408,8 +414,7 @@ class FeedbackInbox extends Page implements HasTable
             return null;
         }
 
-        return 'Suggested reply waiting · '.$suggestion->confidence->getLabel()
-            .($suggestion->isStale() ? ' · thread changed since' : '');
+        return __('filament-feedback::feedback.suggestions.'.($suggestion->isStale() ? 'tooltip_stale' : 'tooltip'), ['confidence' => $suggestion->confidence->getLabel()]);
     }
 
     /**
@@ -466,7 +471,7 @@ class FeedbackInbox extends Page implements HasTable
         ]);
 
         if (! $result) {
-            Notification::make()->title('Couldn\'t sign in as '.$post->authorName())->danger()->send();
+            Notification::make()->title(__('filament-feedback::feedback.inbox.view_as_failed', ['name' => $post->authorName()]))->danger()->send();
         }
 
         return $result ?: null;
@@ -489,10 +494,10 @@ class FeedbackInbox extends Page implements HasTable
     public function getBoardPeriods(): array
     {
         return [
-            '' => 'All time',
-            '30d' => 'Last 30 days',
-            '90d' => 'Last 90 days',
-            ...array_map(fn (string $label): string => "Since {$label}", FilamentFeedbackPlugin::get()->getReleases()),
+            '' => __('filament-feedback::feedback.board.all_time'),
+            '30d' => __('filament-feedback::feedback.board.last_days', ['days' => 30]),
+            '90d' => __('filament-feedback::feedback.board.last_days', ['days' => 90]),
+            ...array_map(fn (string $label): string => __('filament-feedback::feedback.board.since', ['release' => $label]), FilamentFeedbackPlugin::get()->getReleases()),
         ];
     }
 
@@ -530,7 +535,7 @@ class FeedbackInbox extends Page implements HasTable
                 foreach ($post->modules ?: ['_none'] as $slug) {
                     $rows[$slug] ??= [
                         'slug' => $slug,
-                        'label' => $slug === '_none' ? 'No module' : ($modules[$slug] ?? $slug),
+                        'label' => $slug === '_none' ? __('filament-feedback::feedback.board.no_module') : ($modules[$slug] ?? $slug),
                         'counts' => array_fill_keys(array_map(fn (FeedbackMood $mood): int => $mood->value, FeedbackMood::cases()), 0),
                         'total' => 0,
                         'sum' => 0,

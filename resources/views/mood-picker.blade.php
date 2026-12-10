@@ -8,7 +8,7 @@
     <div
         class="ffb-moods"
         role="radiogroup"
-        aria-label="How do you feel about it?"
+        aria-label="{{ __('filament-feedback::feedback.sheet.mood') }}"
         x-data="{ state: $wire.$entangle(@js($getStatePath())) }"
     >
         @foreach (FeedbackMood::cases() as $mood)

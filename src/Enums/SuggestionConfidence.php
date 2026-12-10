@@ -16,11 +16,7 @@ enum SuggestionConfidence: string implements HasColor, HasLabel
 
     public function getLabel(): string
     {
-        return match ($this) {
-            self::High => 'High confidence',
-            self::Medium => 'Medium confidence',
-            self::Low => 'Low confidence',
-        };
+        return __('filament-feedback::feedback.confidence.'.$this->value);
     }
 
     public function getColor(): string

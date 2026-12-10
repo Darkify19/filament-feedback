@@ -7,7 +7,7 @@
     <div
         class="ffb-kinds"
         role="radiogroup"
-        aria-label="What is it?"
+        aria-label="{{ __('filament-feedback::feedback.sheet.kind') }}"
         x-data="{ state: $wire.$entangle(@js($getStatePath()), true) }"
     >
         @foreach ($kinds as $kind)
