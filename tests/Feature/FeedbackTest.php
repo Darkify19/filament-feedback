@@ -286,6 +286,14 @@ it('gives modules an icon, borrowing the navigation icon of the page they map to
         ->and(FilamentFeedbackPlugin::get()->getModuleIcons())->toBe(['leave' => 'heroicon-o-sun', 'dtr' => 'heroicon-o-calendar-days']);
 });
 
+it('lends a module the icon of the pageless resource it is named after', function (): void {
+    signIn(person());
+
+    $plugin = FilamentFeedbackPlugin::get()->modules(['leave' => 'Leave', 'payslips' => 'Payslips', 'other' => 'Other']);
+
+    expect($plugin->getModuleIcons())->toBe(['leave' => 'heroicon-o-sun', 'payslips' => 'heroicon-o-banknotes']);
+});
+
 it('tallies moods per module on the board', function (): void {
     $ana = person();
     post($ana, ['mood' => 2, 'modules' => ['dtr', 'leave']]);

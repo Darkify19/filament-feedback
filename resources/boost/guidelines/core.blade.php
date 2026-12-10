@@ -54,7 +54,7 @@ Pass the same `modules()` to every panel that registers the plugin; the inbox ne
 | Method | Default | Notes |
 |---|---|---|
 | `modules(array\|Closure)` | `[]` | `slug => 'Label'` or `slug => ['label' => …, 'icon' => 'heroicon-o-…']`. Slugs are what's stored in `feedback_posts.modules`; don't rename them once posts exist. Empty hides the module field. |
-| `moduleFromRoute(Closure)` | none | Gets `$route` (route name or null) and `$url`; returns a module slug or null. Pre-selects the page's module, and lends each module the navigation icon of the first page it maps to. |
+| `moduleFromRoute(Closure)` | none | Gets `$route` (route name or null) and `$url`; returns a module slug or null. Pre-selects the page's module, and lends each module the navigation icon of the first page it maps to. A module no route maps to (a resource without pages) borrows from the resource or page whose slug equals the module's. |
 | `canTriage(bool\|Closure)` | `false` | Who opens the inbox and replies as the team. Nobody until set. |
 | `button(bool\|Closure)` | `true` | Floating button + My feedback page. Only renders for logged-in users. A closure is checked per page (My feedback stays), e.g. `fn () => ! Impersonation::isImpersonating()`. |
 | `inbox(bool)` | `true` | The inbox page (still gated by `canTriage`). |
