@@ -15,12 +15,7 @@ enum FeedbackKind: string implements HasColor, HasIcon, HasLabel
 
     public function getLabel(): ?string
     {
-        return match ($this) {
-            self::Feedback => 'Share feedback',
-            self::Question => 'Ask a question',
-            self::Problem => 'Report a problem',
-            self::Developers => 'For the developers',
-        };
+        return __('filament-feedback::feedback.kinds.'.$this->value.'.label');
     }
 
     /**
@@ -28,12 +23,7 @@ enum FeedbackKind: string implements HasColor, HasIcon, HasLabel
      */
     public function getDescription(): string
     {
-        return match ($this) {
-            self::Feedback => 'What works, what doesn\'t',
-            self::Question => 'How do I…? Where is…?',
-            self::Problem => 'Something broke or looks wrong',
-            self::Developers => 'Ideas and notes for the dev team',
-        };
+        return __('filament-feedback::feedback.kinds.'.$this->value.'.description');
     }
 
     /**
@@ -77,11 +67,6 @@ enum FeedbackKind: string implements HasColor, HasIcon, HasLabel
      */
     public function shortLabel(): string
     {
-        return match ($this) {
-            self::Feedback => 'Feedback',
-            self::Question => 'Question',
-            self::Problem => 'Problem',
-            self::Developers => 'For developers',
-        };
+        return __('filament-feedback::feedback.kinds.'.$this->value.'.short');
     }
 }

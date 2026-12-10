@@ -40,16 +40,16 @@
                     type="button"
                     class="ffb-unsend"
                     wire:click="unsend({{ $reactable->getKey() }})"
-                    wire:confirm="Unsend this message? It disappears for everyone in this thread."
-                >Unsend</button>
+                    wire:confirm="{{ __('filament-feedback::feedback.message.unsend_confirm') }}"
+                >{{ __('filament-feedback::feedback.message.unsend') }}</button>
             @endif
-            <time datetime="{{ $time->toIso8601String() }}" title="{{ $time->toDayDateTimeString() }}">{{ $time->diffForHumans() }}</time>
+            <time datetime="{{ $time->toIso8601String() }}" title="{{ $time->isoFormat('LLLL') }}">{{ $time->diffForHumans() }}</time>
         </span>
     </header>
     @if ($unsent)
         <div class="ffb-message-body ffb-unsent">
             <x-filament::icon icon="heroicon-o-no-symbol" class="ffb-icon ffb-icon-sm" />
-            {{ $viewer && $reactable->isWrittenBy($viewer) ? 'You unsent a message' : $name.' unsent a message' }}
+            {{ $viewer && $reactable->isWrittenBy($viewer) ? __('filament-feedback::feedback.message.you_unsent') : __('filament-feedback::feedback.message.unsent', ['name' => $name]) }}
         </div>
     @else
         <div class="ffb-message-body">{!! nl2br($html) !!}</div>
@@ -58,8 +58,8 @@
     @if ($screenshots)
         <div class="ffb-shots">
             @foreach ($screenshots as $url)
-                <a href="{{ $url }}" target="_blank" rel="noopener" class="ffb-shot" title="Open full size">
-                    <img src="{{ $url }}" alt="Screenshot {{ $loop->iteration }}" loading="lazy" />
+                <a href="{{ $url }}" target="_blank" rel="noopener" class="ffb-shot" title="{{ __('filament-feedback::feedback.message.open_full_size') }}">
+                    <img src="{{ $url }}" alt="{{ __('filament-feedback::feedback.message.screenshot', ['number' => $loop->iteration]) }}" loading="lazy" />
                 </a>
             @endforeach
         </div>
@@ -85,7 +85,7 @@
             @endforeach
 
             @if ($canReact)
-                <button type="button" class="ffb-react ffb-react-add" x-on:click="more = ! more" x-bind:aria-expanded="more" aria-label="React">
+                <button type="button" class="ffb-react ffb-react-add" x-on:click="more = ! more" x-bind:aria-expanded="more" aria-label="{{ __('filament-feedback::feedback.message.react') }}">
                     <x-filament::icon icon="heroicon-o-face-smile" class="ffb-icon" />
                     <x-filament::icon icon="heroicon-m-plus" class="ffb-icon ffb-icon-sm" />
                 </button>

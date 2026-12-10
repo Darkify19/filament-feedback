@@ -104,7 +104,7 @@ class FeedbackPost extends Model
      */
     public function timeline(): array
     {
-        $steps = [['label' => 'Sent', 'at' => $this->created_at, 'status' => null]];
+        $steps = [['label' => __('filament-feedback::feedback.timeline.sent'), 'at' => $this->created_at, 'status' => null]];
 
         foreach ($this->status_log ?? [] as $entry) {
             $status = FeedbackStatus::tryFrom($entry['status']);
@@ -114,7 +114,7 @@ class FeedbackPost extends Model
             }
 
             $steps[] = [
-                'label' => $status === FeedbackStatus::New ? 'Reopened' : $status->getLabel(),
+                'label' => $status === FeedbackStatus::New ? __('filament-feedback::feedback.timeline.reopened') : $status->getLabel(),
                 // The log keeps the offset it was written with; show it in the app's zone like created_at.
                 'at' => Carbon::parse($entry['at'])->setTimezone(config('app.timezone')),
                 'status' => $status,
@@ -215,7 +215,7 @@ class FeedbackPost extends Model
 
     public function authorName(): string
     {
-        return $this->author ? Filament::getUserName($this->author) : 'Deleted user';
+        return $this->author ? Filament::getUserName($this->author) : __('filament-feedback::feedback.deleted_user');
     }
 
     /**

@@ -76,8 +76,8 @@
                         <span class="ffb-rate-icon"><x-filament::icon :icon="$rating['icon']" class="ffb-icon" /></span>
                     @endif
                     <div>
-                        <p id="ffb-rate-title" class="ffb-rate-title">How is {{ $rating['label'] }} working for you?</p>
-                        <p class="ffb-rate-hint">Tap a face, then add a short note.</p>
+                        <p id="ffb-rate-title" class="ffb-rate-title">{{ __('filament-feedback::feedback.rating.title', ['module' => $rating['label']]) }}</p>
+                        <p class="ffb-rate-hint">{{ __('filament-feedback::feedback.rating.hint') }}</p>
                     </div>
                 </div>
 
@@ -96,8 +96,8 @@
                 </div>
 
                 <div class="ffb-rate-foot">
-                    <button type="button" x-on:click="later()">Not now</button>
-                    <button type="button" x-on:click="never()">Don't ask again</button>
+                    <button type="button" x-on:click="later()">{{ __('filament-feedback::feedback.rating.later') }}</button>
+                    <button type="button" x-on:click="never()">{{ __('filament-feedback::feedback.rating.never') }}</button>
                 </div>
             </section>
         @endif

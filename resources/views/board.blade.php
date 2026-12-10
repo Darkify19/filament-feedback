@@ -7,12 +7,12 @@
 
 <x-filament::section
     icon="heroicon-o-chart-bar-square"
-    heading="How it's landing"
-    description="Mood per module, from posts sent as feedback. A post that names two modules counts in both."
+    :heading="__('filament-feedback::feedback.board.heading')"
+    :description="__('filament-feedback::feedback.board.description')"
     collapsible
 >
     <div class="ffb-board-bar">
-        <label for="ffb-board-since">Showing</label>
+        <label for="ffb-board-since">{{ __('filament-feedback::feedback.board.showing') }}</label>
         <x-filament::input.wrapper class="ffb-board-since">
             <x-filament::input.select id="ffb-board-since" wire:model.live="boardSince">
                 @foreach ($periods as $value => $label)
@@ -23,18 +23,18 @@
     </div>
 
     @if ($board === [])
-        <p class="ffb-muted">{{ $this->boardSince === '' ? 'The board fills in as people send feedback with a mood.' : 'No feedback with a mood in this period yet.' }}</p>
+        <p class="ffb-muted">{{ $this->boardSince === '' ? __('filament-feedback::feedback.board.empty') : __('filament-feedback::feedback.board.empty_period') }}</p>
     @else
         <div class="ffb-board-scroll">
             <table class="ffb-board" style="--ffb-success: {{ Compat::color('success', 600) }}; --ffb-danger: {{ Compat::color('danger', 600) }}">
                 <thead>
                     <tr>
-                        <th scope="col">Module</th>
+                        <th scope="col">{{ __('filament-feedback::feedback.board.module') }}</th>
                         @foreach ($moods as $mood)
                             <th scope="col" class="ffb-num">{{ $mood->getLabel() }}</th>
                         @endforeach
-                        <th scope="col" class="ffb-num">Posts</th>
-                        <th scope="col" class="ffb-num" title="From −2 (angry) to +2 (love it)">Average</th>
+                        <th scope="col" class="ffb-num">{{ __('filament-feedback::feedback.board.posts') }}</th>
+                        <th scope="col" class="ffb-num" title="{{ __('filament-feedback::feedback.board.average_help') }}">{{ __('filament-feedback::feedback.board.average') }}</th>
                     </tr>
                 </thead>
                 <tbody>
